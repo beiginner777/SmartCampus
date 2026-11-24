@@ -223,6 +223,50 @@ bool RedisPool::publish(const std::string& channel, const std::string& message) 
     return ok;
 }
 
+long long RedisPool::eval(const std::string& script, const std::vector<std::string>& keys,
+                          const std::vector<std::string>& args) {
+    auto conn = acquire();
+    redisContext* ctx = conn.get();
+    if (!ctx) {
+        return -1;
+    }
+    // 组装 EVAL 参数：EVAL script numkeys key1..keyN arg1..argN
+    std::vector<const char*> argv;
+    std::vector<size_t> argvlen;
+    argv.push_back("EVAL");
+    argvlen.push_back(4);
+    argv.push_back(script.c_str());
+    argvlen.push_back(script.size());
+    std::string numkeys = std::to_string(keys.size());
+    argv.push_back(numkeys.c_str());
+    argvlen.push_back(numkeys.size());
+    for (const auto& k : keys) {
+        argv.push_back(k.c_str());
+        argvlen.push_back(k.size());
+    }
+    for (const auto& a : args) {
+        argv.push_back(a.c_str());
+        argvlen.push_back(a.size());
+    }
+    redisReply* reply = static_cast<redisReply*>(
+        redisCommandArgv(ctx, static_cast<int>(argv.size()), argv.data(), argvlen.data()));
+    long long result = -1;
+    if (reply && reply->type == REDIS_REPLY_INTEGER) {
+        result = reply->integer;
+    }
+    if (reply) {
+        freeReplyObject(reply);
+    }
+    if (reply) {
+        conn.touch();
+        up_ = true;
+    } else {
+        conn.mark_bad();
+        up_ = false;
+    }
+    return result;
+}
+
 void RedisPool::subscribe(const std::string& channel,
                           std::function<void(const std::string&)> on_message) {
     // 订阅需要独立连接（SUBSCRIBE 后进入订阅模式，不能再发普通命令），

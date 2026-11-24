@@ -28,7 +28,7 @@ void send_json(const AuthService::SessionPtr& s, uint16_t msg_type, uint32_t seq
 }  // namespace
 
 AuthService::AuthService(TcpServer& tcp, common::RedisPool& redis, common::JwtCfg jwt_cfg)
-    : tcp_(tcp), redis_(redis), jwt_(jwt_cfg.secret) {
+    : tcp_(tcp), redis_(redis), jwt_(jwt_cfg.secret), jwt_expire_seconds_(jwt_cfg.expire_seconds) {
     using common::MsgType;
     router_.register_handler(static_cast<uint16_t>(MsgType::kAuthReq),
                              [this](SessionPtr s, const common::Packet& pkt) {
@@ -66,21 +66,10 @@ void AuthService::handle_auth(const SessionPtr& session, const common::Packet& p
         return;
     }
 
-    // 校验 token 新鲜度（堵住异地互踢的竞态）：
-    //   异地互踢的"快路径"依赖路由表 conn:{uid}，而它只在建连时才写。若"B 登录"发生在"A 建连"之前，
-    //   AuthServer 登录时查 conn:{uid} 为空 → 漏踢；A 随后拿旧 token 建连，网关只验 JWT 签名（仍有效）
-    //   仍会放行，导致 A、B 同时在线。
-    //   这里再查 Redis session:{uid}（每次登录都会覆盖成最新 token）：若所带 token 已不是当前 session，
-    //   说明它被更新的登录取代了 → 当场拒绝，堵死竞态。
-    auto current = redis_.get("session:" + std::to_string(payload.uid));
-    if (current && *current != token) {
-        LOG_INFO("拒绝过时 token 建连：uid={}", payload.uid);
-        send_error(session, pkt.seq, 6, "token 已失效，请重新登录");
-        return;
-    }
-
     session->set_auth(payload.uid, payload.username, payload.nickname);
     session->touch_heartbeat();
+    // 写会话 token（断线重连依据：记录当前连接的 token，TTL 与 token 过期一致）
+    redis_.set("session:" + std::to_string(payload.uid), token, jwt_expire_seconds_);
     // 注册连接 + 写路由表 conn:{uid}（归 TcpServer 管）
     tcp_.register_session(payload.uid, session);
 
@@ -98,7 +87,7 @@ void AuthService::handle_logout(const SessionPtr& session, const common::Packet&
         return;
     }
     uint32_t uid = session->uid();
-    // 主动下线：作废会话 token
+    // 主动下线：作废会话 token（断线重连则保留 session，供重连比对）
     redis_.del("session:" + std::to_string(uid));
     // 统一下线清理：清连接表 + 删 conn + 通知 AOI 清理（广播 USER_LEAVE）
     tcp_.close_session(uid, session, "logout");

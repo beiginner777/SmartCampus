@@ -34,6 +34,7 @@ private:
     TcpServer& tcp_;
     common::RedisPool& redis_;
     common::JwtAuth jwt_;
+    int jwt_expire_seconds_ = 7200;  // session:{uid} 的 TTL（与 token 过期时间一致）
     common::MessageRouter<SessionPtr> router_;
 };
 

@@ -9,6 +9,7 @@ struct JwtPayload {
     uint32_t uid = 0;      // 用户 id（M1 阶段 32 位足够）
     std::string username;
     std::string nickname;  // 昵称（M2 地图广播 USER_ENTER/nearby 展示用）
+    int64_t iat = 0;       // 签发时间 Unix 秒（过期判断 + 后续吊销黑名单用）
     int64_t exp = 0;       // 过期时间 Unix 秒，0 表示不校验
 };
 

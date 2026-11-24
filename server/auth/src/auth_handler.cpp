@@ -117,10 +117,7 @@ Json::Value handle_login(const Json::Value& req, AuthContext& st) {
     int64_t exp = now + st.jwt_expire_seconds;
     std::string token = st.jwt.sign(uid, username, exp, nickname);
 
-    // 会话缓存（供网关校验/重连）
-    st.redis.set("session:" + std::to_string(uid), token, st.jwt_expire_seconds);
-
-    // 异地登录互踢：查路由表 conn:{uid}，gRPC 通知对应网关踢旧连接
+    // 异地登录互踢：查路由表 conn:{uid}（网关鉴权成功时写），gRPC 通知对应网关踢旧连接
     auto old_gateway = st.redis.get("conn:" + std::to_string(uid));
     if (old_gateway) {
         kick_user_via_grpc(*old_gateway, uid);

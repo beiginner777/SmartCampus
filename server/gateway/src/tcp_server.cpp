@@ -129,7 +129,6 @@ void TcpServer::send_to(uint32_t uid, uint16_t msg_type, const std::string& body
 }
 
 void TcpServer::refresh_conn(uint32_t uid) {
-    // 连接仍在线，conn:{uid} 续期，保证异地互踢的 gRPC 快路径有效
     redis_.set("conn:" + std::to_string(uid), gateway_grpc_addr_, hb_.timeout_seconds);
 }
 

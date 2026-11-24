@@ -7,7 +7,8 @@ add_library(common STATIC
     src/jwt_auth.cpp
     src/password.cpp
     src/pg_pool.cpp
-    src/redis_pool.cpp)
+    src/redis_pool.cpp
+    src/redis_distributed_lock.cpp)
 
 target_include_directories(common PUBLIC include)
 target_include_directories(common PRIVATE ${CMAKE_SOURCE_DIR}/third-party)

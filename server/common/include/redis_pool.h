@@ -10,6 +10,7 @@
 #include <optional>
 #include <string>
 #include <thread>
+#include <vector>
 
 // 前向声明 hiredis 类型，避免在头文件暴露 hiredis.h
 typedef struct redisContext redisContext;
@@ -73,6 +74,10 @@ public:
     bool publish(const std::string& channel, const std::string& message);
     // 订阅频道（独立连接 + 后台线程），收到消息回调 on_message
     void subscribe(const std::string& channel, std::function<void(const std::string&)> on_message);
+
+    // 执行 Lua 脚本（EVAL），返回整数结果；失败返回 -1（供分布式锁等原子操作使用）
+    long long eval(const std::string& script, const std::vector<std::string>& keys,
+                   const std::vector<std::string>& args);
 
     bool is_available() const { return up_.load(); }
 
