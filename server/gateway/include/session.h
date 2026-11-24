@@ -7,7 +7,6 @@
 #include <array>
 #include <atomic>
 #include <chrono>
-#include <cstdint>
 #include <functional>
 #include <memory>
 #include <mutex>
@@ -29,6 +28,7 @@ public:
     void stop();  // 立即关闭连接
 
     // 发送一帧（线程安全，供心跳/互踢等跨线程调用）
+    void send_packet(common::Packet& pkt);
     void send_packet(uint16_t msg_type, uint32_t seq, const std::string& body);
 
     // 鉴权态

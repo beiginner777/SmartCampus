@@ -96,7 +96,7 @@ http::response<http::string_body> HttpSession::dispatch(const http::request<http
 }
 
 HttpServer::HttpServer(net::io_context& io, const tcp::endpoint& ep, AuthContext& st)
-    : acceptor_(io, ep), st_(st) {
+    : io_(io), acceptor_(io, ep), st_(st) {
     acceptor_.set_option(net::socket_base::reuse_address(true));
     do_accept();
 }

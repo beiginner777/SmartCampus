@@ -91,7 +91,8 @@ int main(int argc, char* argv[]) {
         LOG_INFO("=== AuthServer (beast HTTP) 启动 ===");
         LOG_INFO("监听 {}:{}", cfg.auth.host, cfg.auth.port);
 
-        io.run();
+        server.start();
+
     } catch (const std::exception& e) {
         LOG_ERROR("AuthServer 运行异常: {}", e.what());
         return 1;

@@ -56,28 +56,27 @@ AoiService::AoiService(TcpServer& tcp, common::RedisPool& redis)
     : tcp_(tcp), redis_(redis) {
     using common::MsgType;
     router_.register_handler(static_cast<uint16_t>(MsgType::kPositionReportReq),
-                             [this](SessionPtr s, uint32_t seq, const std::string& b) {
-                                 handle_position_report(s, seq, b);
+                             [this](SessionPtr s, const common::Packet& pkt) {
+                                 handle_position_report(s, pkt);
                              });
 }
 
 void AoiService::handle_packet(SessionPtr session, const common::Packet& pkt) {
-    if (!router_.dispatch(pkt.msg_type, session, pkt.seq, pkt.body)) {
+    if (!router_.dispatch(pkt.msg_type, session, pkt)) {
         LOG_WARN("未注册消息类型 0x{:04x} [{}]", pkt.msg_type, session->remote());
         send_error(session, pkt.seq, 6, "未知消息类型");
     }
 }
 
-void AoiService::handle_position_report(const SessionPtr& session, uint32_t seq,
-                                        const std::string& body) {
+void AoiService::handle_position_report(const SessionPtr& session, const common::Packet& pkt) {
     if (!session->authenticated()) {
-        send_error(session, seq, 4, "未登录");
+        send_error(session, pkt.seq, 4, "未登录");
         return;
     }
     Json::Value req;
     Json::Reader reader;
-    if (!reader.parse(body, req)) {
-        send_error(session, seq, 1, "参数解析失败");
+    if (!reader.parse(pkt.body, req)) {
+        send_error(session, pkt.seq, 1, "参数解析失败");
         return;
     }
     double lng = req.isMember("lng") ? req["lng"].asDouble() : 0.0;
@@ -102,7 +101,7 @@ void AoiService::handle_position_report(const SessionPtr& session, uint32_t seq,
             arr.append(o);
         }
         resp["nearby"] = arr;
-        send_json(session, static_cast<uint16_t>(common::MsgType::kPositionReportResp), seq, resp);
+        send_json(session, static_cast<uint16_t>(common::MsgType::kPositionReportResp), pkt.seq, resp);
 
         std::string enter_body = make_user_enter(uid, lat, lng, session->nickname());
         for (auto& n : nearby) {
@@ -133,7 +132,7 @@ void AoiService::handle_position_report(const SessionPtr& session, uint32_t seq,
 
     Json::Value resp;
     resp["code"] = 0;
-    send_json(session, static_cast<uint16_t>(common::MsgType::kPositionReportResp), seq, resp);
+    send_json(session, static_cast<uint16_t>(common::MsgType::kPositionReportResp), pkt.seq, resp);
 }
 
 void AoiService::handle_disconnect(const SessionPtr& session, const std::string& /*reason*/) {

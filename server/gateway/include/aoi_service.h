@@ -26,7 +26,7 @@ public:
     void handle_disconnect(const SessionPtr& session, const std::string& reason);
 
 private:
-    void handle_position_report(const SessionPtr& session, uint32_t seq, const std::string& body);
+    void handle_position_report(const SessionPtr& session, const common::Packet& pkt);
     void remove_from_aoi(uint32_t uid);
     std::string nickname_of(uint32_t uid);
     void send_error(const SessionPtr& session, uint32_t seq, int code, const std::string& msg);

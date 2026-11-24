@@ -134,19 +134,12 @@ void TcpServer::refresh_conn(uint32_t uid) {
 }
 
 void TcpServer::kick_uid(uint32_t uid, const std::string& reason) {
-    std::shared_ptr<Session> target;
-    {
-        std::lock_guard<std::mutex> lock(mutex_);
-        auto it = sessions_.find(uid);
-        if (it != sessions_.end()) {
-            target = it->second.lock();
-            sessions_.erase(it);
-        }
+    std::shared_ptr<Session> target = find_session(uid);
+    if (!target) {
+        return;
     }
-    if (target) {
-        redis_.del("conn:" + std::to_string(uid));
-        kick(target, reason);
-    }
+    close_session(uid, target, reason);  // 统一清理：unregister + 删 conn + AOI
+    kick(target, reason);                 // 发 KICK_NOTIFY + 延迟关闭
 }
 
 void TcpServer::kick(const SessionPtr& session, const std::string& reason) {
@@ -179,17 +172,15 @@ void TcpServer::check_heartbeats() {
             auto elapsed =
                 std::chrono::duration_cast<std::chrono::seconds>(now - s->last_heartbeat()).count();
             if (elapsed > hb_.timeout_seconds) {
-                to_kick.push_back(s);
-                it = sessions_.erase(it);
-            } else {
-                ++it;
+                to_kick.push_back(s);  // 收集，不 erase，锁外 close_session 统一处理
             }
+            ++it;
         }
     }
-    // 锁外处理：踢人 + 删路由表（kick 内部不取 sessions_ 锁）
+    // 锁外处理：close_session 统一清理（unregister + 删 conn + AOI），kick 发通知 + 关闭
     for (auto& s : to_kick) {
         LOG_INFO("用户 {} (uid={}) 心跳超时，踢下线", s->username(), s->uid());
-        redis_.del("conn:" + std::to_string(s->uid()));
+        close_session(s->uid(), s, "心跳超时");
         kick(s, "心跳超时");
     }
 }

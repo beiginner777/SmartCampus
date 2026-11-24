@@ -40,10 +40,12 @@ private:
 class HttpServer {
 public:
     HttpServer(net::io_context& io, const tcp::endpoint& ep, AuthContext& st);
+    void start() const { io_.run(); }
 
 private:
     void do_accept();
 
+    net::io_context& io_;
     tcp::acceptor acceptor_;
     AuthContext& st_;
 };

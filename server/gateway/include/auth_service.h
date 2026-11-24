@@ -26,9 +26,9 @@ public:
     void handle_packet(SessionPtr session, const common::Packet& pkt);
 
 private:
-    void handle_auth(const SessionPtr& session, uint32_t seq, const std::string& body);
-    void handle_logout(const SessionPtr& session, uint32_t seq, const std::string& body);
-    void handle_heartbeat(const SessionPtr& session, uint32_t seq, const std::string& body);
+    void handle_auth(const SessionPtr& session, const common::Packet& pkt);
+    void handle_logout(const SessionPtr& session, const common::Packet& pkt);
+    void handle_heartbeat(const SessionPtr& session, const common::Packet& pkt);
     void send_error(const SessionPtr& session, uint32_t seq, int code, const std::string& msg);
 
     TcpServer& tcp_;

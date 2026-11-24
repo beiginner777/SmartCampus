@@ -42,6 +42,7 @@ public:
     // 连接管理
     void register_session(uint32_t uid, SessionPtr session);    // 鉴权成功后注册 + 写 conn:{uid}
     void unregister_session(uint32_t uid, SessionPtr session);  // 断开/登出清理 + 删 conn:{uid}
+
     // 会话下线（logout 主动 / 断开异常）：清连接表 + 删 conn + 通知业务层（AOI 清理）
     void close_session(uint32_t uid, SessionPtr session, const std::string& reason);
     SessionPtr find_session(uint32_t uid);                      // 查在线连接（无则空）

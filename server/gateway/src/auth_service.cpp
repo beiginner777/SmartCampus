@@ -31,39 +31,38 @@ AuthService::AuthService(TcpServer& tcp, common::RedisPool& redis, common::JwtCf
     : tcp_(tcp), redis_(redis), jwt_(jwt_cfg.secret) {
     using common::MsgType;
     router_.register_handler(static_cast<uint16_t>(MsgType::kAuthReq),
-                             [this](SessionPtr s, uint32_t seq, const std::string& b) {
-                                 handle_auth(s, seq, b);
+                             [this](SessionPtr s, const common::Packet& pkt) {
+                                 handle_auth(s, pkt);
                              });
     router_.register_handler(static_cast<uint16_t>(MsgType::kLogoutReq),
-                             [this](SessionPtr s, uint32_t seq, const std::string& b) {
-                                 handle_logout(s, seq, b);
+                             [this](SessionPtr s, const common::Packet& pkt) {
+                                 handle_logout(s, pkt);
                              });
     router_.register_handler(static_cast<uint16_t>(MsgType::kHeartbeatReq),
-                             [this](SessionPtr s, uint32_t seq, const std::string& b) {
-                                 handle_heartbeat(s, seq, b);
+                             [this](SessionPtr s, const common::Packet& pkt) {
+                                 handle_heartbeat(s, pkt);
                              });
 }
 
 void AuthService::handle_packet(SessionPtr session, const common::Packet& pkt) {
-    if (!router_.dispatch(pkt.msg_type, session, pkt.seq, pkt.body)) {
+    if (!router_.dispatch(pkt.msg_type, session, pkt)) {
         LOG_WARN("未注册消息类型 0x{:04x} [{}]", pkt.msg_type, session->remote());
         send_error(session, pkt.seq, 6, "未知消息类型");
     }
 }
 
-void AuthService::handle_auth(const SessionPtr& session, uint32_t seq,
-                              const std::string& body) {
+void AuthService::handle_auth(const SessionPtr& session, const common::Packet& pkt) {
     Json::Value req;
     Json::Reader reader;
-    if (!reader.parse(body, req)) {
-        send_error(session, seq, 1, "参数解析失败");
+    if (!reader.parse(pkt.body, req)) {
+        send_error(session, pkt.seq, 1, "参数解析失败");
         return;
     }
     std::string token = req.isMember("token") ? req["token"].asString() : "";
 
     common::JwtPayload payload;
     if (!jwt_.verify(token, payload)) {
-        send_error(session, seq, 6, "无效或过期的 token");
+        send_error(session, pkt.seq, 6, "无效或过期的 token");
         return;
     }
 
@@ -76,7 +75,7 @@ void AuthService::handle_auth(const SessionPtr& session, uint32_t seq,
     auto current = redis_.get("session:" + std::to_string(payload.uid));
     if (current && *current != token) {
         LOG_INFO("拒绝过时 token 建连：uid={}", payload.uid);
-        send_error(session, seq, 6, "token 已失效，请重新登录");
+        send_error(session, pkt.seq, 6, "token 已失效，请重新登录");
         return;
     }
 
@@ -89,14 +88,13 @@ void AuthService::handle_auth(const SessionPtr& session, uint32_t seq,
     resp["code"] = 0;
     resp["uid"] = payload.uid;
     resp["username"] = payload.username;
-    send_json(session, static_cast<uint16_t>(common::MsgType::kAuthResp), seq, resp);
+    send_json(session, static_cast<uint16_t>(common::MsgType::kAuthResp), pkt.seq, resp);
     LOG_INFO("连接鉴权成功: {} (uid={})", payload.username, payload.uid);
 }
 
-void AuthService::handle_logout(const SessionPtr& session, uint32_t seq,
-                                const std::string& /*body*/) {
+void AuthService::handle_logout(const SessionPtr& session, const common::Packet& pkt) {
     if (!session->authenticated()) {
-        send_error(session, seq, 4, "未登录");
+        send_error(session, pkt.seq, 4, "未登录");
         return;
     }
     uint32_t uid = session->uid();
@@ -107,13 +105,12 @@ void AuthService::handle_logout(const SessionPtr& session, uint32_t seq,
     session->set_auth(0, "", "");
     Json::Value resp;
     resp["code"] = 0;
-    send_json(session, static_cast<uint16_t>(common::MsgType::kLogoutResp), seq, resp);
+    send_json(session, static_cast<uint16_t>(common::MsgType::kLogoutResp), pkt.seq, resp);
 }
 
-void AuthService::handle_heartbeat(const SessionPtr& session, uint32_t seq,
-                                   const std::string& /*body*/) {
+void AuthService::handle_heartbeat(const SessionPtr& session, const common::Packet& pkt) {
     if (!session->authenticated()) {
-        send_error(session, seq, 4, "未登录");
+        send_error(session, pkt.seq, 4, "未登录");
         return;
     }
     session->touch_heartbeat();
@@ -121,7 +118,7 @@ void AuthService::handle_heartbeat(const SessionPtr& session, uint32_t seq,
     tcp_.refresh_conn(session->uid());
     Json::Value resp;
     resp["code"] = 0;
-    send_json(session, static_cast<uint16_t>(common::MsgType::kHeartbeatResp), seq, resp);
+    send_json(session, static_cast<uint16_t>(common::MsgType::kHeartbeatResp), pkt.seq, resp);
 }
 
 void AuthService::send_error(const SessionPtr& session, uint32_t seq, int code,

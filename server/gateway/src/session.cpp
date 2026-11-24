@@ -20,6 +20,10 @@ void Session::stop() {
     socket_.close(ec);
 }
 
+void Session::send_packet(common::Packet &pkt) {
+    send_packet(pkt.msg_type, pkt.seq, pkt.body);
+}
+
 void Session::set_auth(uint32_t uid, std::string username, std::string nickname) {
     uid_ = uid;
     username_ = std::move(username);
