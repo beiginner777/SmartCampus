@@ -3,13 +3,13 @@ package com.example.smartcampus.ui.map
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.amap.api.maps.model.LatLng
 import com.example.smartcampus.data.AuthRepository
 import com.example.smartcampus.data.Session
 import com.example.smartcampus.data.SettingsRepository
-import com.example.smartcampus.data.dto.NearbyUser
+import com.example.smartcampus.network.dto.NearbyUser
 import com.example.smartcampus.di.AppContainer
 import com.example.smartcampus.location.LocationManager
+import com.example.smartcampus.location.LocationPoint
 import com.example.smartcampus.network.ConnectionState
 import com.example.smartcampus.network.GatewayClient
 import com.example.smartcampus.network.GatewayEvent
@@ -40,9 +40,9 @@ class MapViewModel(
     /** 附近在线用户（uid → 用户） */
     val presence: StateFlow<Map<Long, NearbyUser>> = gatewayClient.presence
 
-    /** 我的当前位置（持续定位结果，用于地图居中 + 我的位置点） */
-    private val _myLocation = MutableStateFlow<LatLng?>(null)
-    val myLocation: StateFlow<LatLng?> = _myLocation.asStateFlow()
+    /** 我的当前位置 + 精度（持续定位结果，用于地图居中 + 我的位置点 + 误差展示） */
+    private val _myLocation = MutableStateFlow<LocationPoint?>(null)
+    val myLocation: StateFlow<LocationPoint?> = _myLocation.asStateFlow()
 
     private val _kickMessage = MutableStateFlow<String?>(null)
     val kickMessage: StateFlow<String?> = _kickMessage.asStateFlow()
@@ -84,9 +84,9 @@ class MapViewModel(
     fun startLocation() {
         if (locationJob != null) return
         locationJob = viewModelScope.launch {
-            locationManager.locations.collect { latLng ->
-                _myLocation.value = latLng
-                gatewayClient.sendPosition(latLng.longitude, latLng.latitude)
+            locationManager.locations.collect { point ->
+                _myLocation.value = point
+                gatewayClient.sendPosition(point.latLng.longitude, point.latLng.latitude)
             }
         }
         locationManager.start()

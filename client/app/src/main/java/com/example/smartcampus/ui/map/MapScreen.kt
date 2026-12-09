@@ -1,8 +1,11 @@
 package com.example.smartcampus.ui.map
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
+import android.graphics.PorterDuff
+import android.graphics.PorterDuffXfermode
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,8 +45,9 @@ import com.amap.api.maps.model.CameraPosition
 import com.amap.api.maps.model.LatLng
 import com.amap.api.maps.model.Marker
 import com.amap.api.maps.model.MarkerOptions
+import com.example.smartcampus.R
 import com.example.smartcampus.data.Session
-import com.example.smartcampus.data.dto.NearbyUser
+import com.example.smartcampus.network.dto.NearbyUser
 import com.example.smartcampus.network.GatewayState
 import kotlin.math.floor
 
@@ -111,11 +115,33 @@ fun MapScreen(session: Session, viewModel: MapViewModel) {
         })
     }
 
-    // 首次定位后把视角移到「我的位置」
-    LaunchedEffect(myLocation) {
-        val loc = myLocation ?: return@LaunchedEffect
+    // 「自己」头像 marker：跟随定位显示；首次定位自动居中一次（不受精度影响），之后只跟随位置更新
+    var selfMarker by remember { mutableStateOf<Marker?>(null) }
+    var centered by remember { mutableStateOf(false) }
+    LaunchedEffect(aMap, myLocation) {
         val map = aMap ?: return@LaunchedEffect
-        map.animateCamera(CameraUpdateFactory.newLatLngZoom(loc, 16f))
+        val point = myLocation ?: return@LaunchedEffect
+        val loc = point.latLng
+        val existing = selfMarker
+        if (existing == null) {
+            val selfAvatar = circleBitmap(
+                BitmapFactory.decodeResource(context.resources, R.drawable.avatar_self),
+                48
+            )
+            selfMarker = map.addMarker(
+                MarkerOptions()
+                    .position(loc)
+                    .anchor(0.5f, 0.5f)
+                    .title("我")
+                    .icon(BitmapDescriptorFactory.fromBitmap(selfAvatar))
+            )
+        } else {
+            existing.position = loc
+        }
+        if (!centered) {
+            centered = true
+            map.animateCamera(CameraUpdateFactory.newLatLngZoom(loc, 16f))
+        }
     }
 
     // 搜索：按昵称模糊匹配附近用户
@@ -162,6 +188,7 @@ fun MapScreen(session: Session, viewModel: MapViewModel) {
         GatewayState.Disconnected -> "已断开" to Color(0xFFC62828)
     }
     val roleText = if (session.role == 1) "教师" else "学生"
+    val accuracyText = myLocation?.accuracy?.let { "${it.toInt()}m" } ?: "--"
 
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
@@ -180,7 +207,7 @@ fun MapScreen(session: Session, viewModel: MapViewModel) {
                             style = MaterialTheme.typography.titleMedium
                         )
                         Text(
-                            text = "$statusText ｜ 附近 ${presence.size} 人 ｜ 缩放 $zoomLevel",
+                            text = "$statusText ｜ 定位误差 ${accuracyText} ｜ 附近 ${presence.size} 人",
                             style = MaterialTheme.typography.bodySmall,
                             color = statusColor
                         )
@@ -248,6 +275,18 @@ private fun gridSizeForZoom(zoom: Float): Double {
     val level = zoom.toDouble()
     val exp = 17.0 - level
     return 0.0005 * Math.pow(2.0, exp)
+}
+
+/** 把图片缩放并裁剪成圆形（用于头像） */
+private fun circleBitmap(src: Bitmap, size: Int): Bitmap {
+    val scaled = Bitmap.createScaledBitmap(src, size, size, true)
+    val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(out)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
+    paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
+    canvas.drawBitmap(scaled, 0f, 0f, paint)
+    return out
 }
 
 /** 用昵称生成一个圆形头像（背景色取昵称哈希，中央显示首字符） */

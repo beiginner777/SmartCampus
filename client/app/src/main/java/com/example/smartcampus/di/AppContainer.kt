@@ -1,7 +1,7 @@
 package com.example.smartcampus.di
 
 import android.content.Context
-import com.example.smartcampus.data.AuthApi
+import com.example.smartcampus.network.AuthApi
 import com.example.smartcampus.data.AuthRepository
 import com.example.smartcampus.data.SettingsRepository
 import com.example.smartcampus.location.LocationManager

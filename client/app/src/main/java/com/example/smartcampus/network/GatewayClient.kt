@@ -1,15 +1,15 @@
 package com.example.smartcampus.network
 
-import com.example.smartcampus.data.dto.ApiResponse
-import com.example.smartcampus.data.dto.AuthRequest
-import com.example.smartcampus.data.dto.AuthResponse
-import com.example.smartcampus.data.dto.KickNotify
-import com.example.smartcampus.data.dto.NearbyUser
-import com.example.smartcampus.data.dto.PositionReportReq
-import com.example.smartcampus.data.dto.PositionReportResp
-import com.example.smartcampus.data.dto.PositionUpdate
-import com.example.smartcampus.data.dto.UserEnter
-import com.example.smartcampus.data.dto.UserLeave
+import com.example.smartcampus.network.dto.ApiResponse
+import com.example.smartcampus.network.dto.AuthRequest
+import com.example.smartcampus.network.dto.AuthResponse
+import com.example.smartcampus.network.dto.KickNotify
+import com.example.smartcampus.network.dto.NearbyUser
+import com.example.smartcampus.network.dto.PositionReportReq
+import com.example.smartcampus.network.dto.PositionReportResp
+import com.example.smartcampus.network.dto.PositionUpdate
+import com.example.smartcampus.network.dto.UserEnter
+import com.example.smartcampus.network.dto.UserLeave
 import com.example.smartcampus.network.protocol.MsgType
 import com.example.smartcampus.network.protocol.Packet
 import kotlinx.coroutines.CoroutineScope

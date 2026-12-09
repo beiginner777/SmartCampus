@@ -1,6 +1,7 @@
 package com.example.smartcampus.location
 
 import android.content.Context
+import android.util.Log
 import com.amap.api.location.AMapLocation
 import com.amap.api.location.AMapLocationClient
 import com.amap.api.location.AMapLocationClientOption
@@ -10,22 +11,34 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 
+/** 一次定位结果：坐标 + 精度（米） */
+data class LocationPoint(
+    val latLng: LatLng,
+    val accuracy: Float,
+)
+
 /**
- * 定位管理（M2 接入）：包装高德 [AMapLocationClient]，持续定位并暴露坐标流。
+ * 定位管理（M2 接入）：包装高德 [AMapLocationClient]，持续定位并暴露坐标与精度。
  *
- * 职责：权限申请（由 Activity 完成）→ 持续定位 → 通过 [locations] 抛出坐标，
- * 上层（MapViewModel）据此周期上报到服务端 AOI。
+ * 职责：权限申请（由 Activity 完成）→ 持续定位 → 通过 [locations] 抛出 [LocationPoint]，
+ * 上层（MapViewModel）据此周期上报到服务端 AOI、并展示定位误差。
  */
 class LocationManager(private val context: Context) {
 
-    private val _locations = MutableSharedFlow<LatLng>(extraBufferCapacity = 16)
-    val locations: SharedFlow<LatLng> = _locations.asSharedFlow()
+    private val _locations = MutableSharedFlow<LocationPoint>(extraBufferCapacity = 16)
+    val locations: SharedFlow<LocationPoint> = _locations.asSharedFlow()
 
     private var client: AMapLocationClient? = null
 
     private val listener = AMapLocationListener { location ->
-        if (location == null || location.errorCode != AMapLocation.LOCATION_SUCCESS) return@AMapLocationListener
-        _locations.tryEmit(LatLng(location.latitude, location.longitude))
+        if (location == null) return@AMapLocationListener
+        if (location.errorCode != AMapLocation.LOCATION_SUCCESS) {
+            Log.w(TAG, "定位失败 errorCode=${location.errorCode} ${location.errorInfo}")
+            return@AMapLocationListener
+        }
+        // 用 Log.w（华为/荣耀默认过滤 Log.d/Log.i）
+        Log.w(TAG, "定位成功 lat=${location.latitude} lng=${location.longitude} accuracy=${location.accuracy}m type=${location.locationType}")
+        _locations.tryEmit(LocationPoint(LatLng(location.latitude, location.longitude), location.accuracy))
     }
 
     fun start() {
@@ -47,5 +60,9 @@ class LocationManager(private val context: Context) {
         client?.stopLocation()
         client?.onDestroy()
         client = null
+    }
+
+    companion object {
+        private const val TAG = "LocationManager"
     }
 }

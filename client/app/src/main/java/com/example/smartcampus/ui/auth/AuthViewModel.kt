@@ -3,12 +3,12 @@ package com.example.smartcampus.ui.auth
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.example.smartcampus.data.AuthApi
+import com.example.smartcampus.network.AuthApi
 import com.example.smartcampus.data.AuthRepository
 import com.example.smartcampus.data.Session
 import com.example.smartcampus.data.SettingsRepository
-import com.example.smartcampus.data.dto.LoginRequest
-import com.example.smartcampus.data.dto.RegisterRequest
+import com.example.smartcampus.network.dto.LoginRequest
+import com.example.smartcampus.network.dto.RegisterRequest
 import com.example.smartcampus.di.AppContainer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted

@@ -1,4 +1,4 @@
-package com.example.smartcampus.data.dto
+package com.example.smartcampus.network.dto
 
 import kotlinx.serialization.Serializable
 
