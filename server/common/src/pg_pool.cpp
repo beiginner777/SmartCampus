@@ -215,34 +215,34 @@ void PgPool::health_check_loop() {
 
         auto now = std::chrono::steady_clock::now();
 
-        // 1) 移出「空闲超过阈值」的连接（move 到局部 vector，析构时自动归还/释放）
-        std::vector<PgConnection> stale;
+        // 1) 移出「空闲超过阈值」的连接做 SELECT 1，健康归还、失效释放。
+        //    用内层作用域让 stale 在「补齐」之前析构，否则「归还 + 补齐」会双重增加连接 → 连接数泄漏
+        bool any_ok = false;
         {
-            std::lock_guard<std::mutex> lock(mutex_);
-            for (auto it = idle_.begin(); it != idle_.end();) {
-                if (now - it->last_used() >= kIdleCheckInterval) {
-                    stale.push_back(std::move(*it));
-                    it = idle_.erase(it);
-                } else {
-                    ++it;
+            std::vector<PgConnection> stale;
+            {
+                std::lock_guard<std::mutex> lock(mutex_);
+                for (auto it = idle_.begin(); it != idle_.end();) {
+                    if (now - it->last_used() >= kIdleCheckInterval) {
+                        stale.push_back(std::move(*it));
+                        it = idle_.erase(it);
+                    } else {
+                        ++it;
+                    }
                 }
             }
-        }
-        // 2) SELECT 1：健康的 ping 内部 touch（析构归还），失效的析构时 PQfinish
-        bool any_ok = false;
-        for (auto& conn : stale) {
-            if (conn.ping()) {
-                any_ok = true;
-            } else {
-                any_ok = false;
+            for (auto& conn : stale) {
+                if (conn.ping()) {
+                    any_ok = true;  // 任一健康即视为可达
+                }
             }
-        }
-        // 只有本轮实际检查了连接，才用结果更新可达性；无检查则保持原值
-        if (!stale.empty()) {
-            up_ = any_ok;
+            if (!stale.empty()) {
+                up_ = any_ok;
+            }
+            // stale 在此析构：健康连接归还 idle_，失效连接 PQfinish
         }
 
-        // 3) 补齐到 pool_size
+        // 2) 补齐到 pool_size（此时 stale 已归还，idle_ 是真实空闲数）
         std::size_t current;
         {
             std::lock_guard<std::mutex> lock(mutex_);
@@ -252,7 +252,6 @@ void PgPool::health_check_loop() {
         for (std::size_t i = current; i < static_cast<std::size_t>(opt_.pool_size); ++i) {
             PGconn* nc = create();
             if (!nc) {
-                refilled = false;
                 break;  // PostgreSQL 仍不可用
             }
             std::lock_guard<std::mutex> lock(mutex_);
@@ -263,7 +262,6 @@ void PgPool::health_check_loop() {
         if (refilled) {
             up_ = true;  // 建连成功说明 PostgreSQL 已恢复
         }
-        // stale 析构：健康连接归还 idle_，失效连接 PQfinish
     }
 }
 

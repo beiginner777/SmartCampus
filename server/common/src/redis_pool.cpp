@@ -322,41 +322,42 @@ void RedisPool::health_check_loop() {
 
         auto now = std::chrono::steady_clock::now();
 
-        // 1) 移出「空闲超过阈值」的连接（move 到局部 vector，析构时自动归还/释放）
-        std::vector<RedisConnection> stale;
+        // 1) 移出「空闲超过阈值」的连接做 PING，健康归还、失效释放。
+        //    用内层作用域让 stale 在「补齐」之前析构，否则「归还 + 补齐」会双重增加连接 → 连接数泄漏
+        bool any_ok = false;
         {
-            std::lock_guard<std::mutex> lock(mutex_);
-            for (auto it = pool_.begin(); it != pool_.end();) {
-                if (now - it->last_used() >= kIdleCheckInterval) {
-                    stale.push_back(std::move(*it));
-                    it = pool_.erase(it);
-                } else {
-                    ++it;
+            std::vector<RedisConnection> stale;
+            {
+                std::lock_guard<std::mutex> lock(mutex_);
+                for (auto it = pool_.begin(); it != pool_.end();) {
+                    if (now - it->last_used() >= kIdleCheckInterval) {
+                        stale.push_back(std::move(*it));
+                        it = pool_.erase(it);
+                    } else {
+                        ++it;
+                    }
                 }
             }
-        }
-        // 2) PING：健康的 touch（析构归还），失效的 mark_bad（析构释放）
-        bool any_ok = false;
-        for (auto& conn : stale) {
-            redisReply* reply = static_cast<redisReply*>(redisCommand(conn.get(), "PING"));
-            bool ok = (reply && reply->type == REDIS_REPLY_STATUS && conn.get()->err == 0);
-            if (reply) {
-                freeReplyObject(reply);
+            for (auto& conn : stale) {
+                redisReply* reply = static_cast<redisReply*>(redisCommand(conn.get(), "PING"));
+                bool ok = (reply && reply->type == REDIS_REPLY_STATUS && conn.get()->err == 0);
+                if (reply) {
+                    freeReplyObject(reply);
+                }
+                if (ok) {
+                    any_ok = true;  // 任一健康即视为可达
+                    conn.touch();
+                } else {
+                    conn.mark_bad();
+                }
             }
-            if (ok) {
-                any_ok = true;
-                conn.touch();
-            } else {
-                any_ok = false;
-                conn.mark_bad();
+            if (!stale.empty()) {
+                up_ = any_ok;
             }
-        }
-        // 只有本轮实际检查了连接，才用 PING 结果更新可达性；无检查则保持原值
-        if (!stale.empty()) {
-            up_ = any_ok;
+            // stale 在此析构：健康连接归还 pool_，失效连接 redisFree
         }
 
-        // 3) 补齐到 pool_size（含 Redis 恢复后池空的情况）
+        // 2) 补齐到 pool_size（此时 stale 已归还，pool_ 是真实空闲数）
         std::size_t current;
         {
             std::lock_guard<std::mutex> lock(mutex_);
@@ -366,7 +367,6 @@ void RedisPool::health_check_loop() {
         for (std::size_t i = current; i < static_cast<std::size_t>(opt_.pool_size); ++i) {
             redisContext* nc = create();
             if (!nc) {
-                refilled = false;
                 break;  // Redis 仍不可用
             }
             std::lock_guard<std::mutex> lock(mutex_);
@@ -377,7 +377,6 @@ void RedisPool::health_check_loop() {
         if (refilled) {
             up_ = true;  // 建连成功说明 Redis 已恢复
         }
-        // stale 析构：健康连接归还 pool_，失效连接 redisFree
     }
 }
 

@@ -46,7 +46,7 @@ int main(int argc, char* argv[]) {
         return 1;
     }
     try {
-        common::Logger::init(cfg.log_level, cfg.log_file);
+        common::Logger::init(cfg.log_level, "logs/auth.log");
     } catch (const std::exception& e) {
         std::fprintf(stderr, "日志初始化失败: %s\n", e.what());
         return 1;

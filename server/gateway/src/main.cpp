@@ -55,7 +55,7 @@ int main(int argc, char* argv[]) {
     }
 
     try {
-        Logger::init(cfg.log_level, cfg.log_file);
+        Logger::init(cfg.log_level, "logs/gateway.log");
     } catch (const std::exception& e) {
         std::fprintf(stderr, "日志初始化失败: %s\n", e.what());
         return 1;

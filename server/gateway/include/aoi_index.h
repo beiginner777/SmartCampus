@@ -141,8 +141,8 @@ inline bool AoiIndex::contains(uint32_t uid) const {
 inline std::vector<Neighbor> AoiIndex::neighbors9(int64_t cell, uint32_t exclude) const {
     auto xy = common::grid_xy(cell);
     std::vector<Neighbor> res;
-    for (int64_t dx = -1; dx <= 1; ++dx) {
-        for (int64_t dy = -1; dy <= 1; ++dy) {
+    for (int64_t dx = -2; dx <= 2; ++dx) {
+        for (int64_t dy = -2; dy <= 2; ++dy) {
             int64_t key = common::grid_key_from_xy(xy.first + dx, xy.second + dy);
             auto it = grid_.find(key);
             if (it == grid_.end()) continue;
@@ -161,8 +161,8 @@ inline std::unordered_set<uint32_t> AoiIndex::neighbors9_uid(int64_t cell,
                                                              uint32_t exclude) const {
     auto xy = common::grid_xy(cell);
     std::unordered_set<uint32_t> res;
-    for (int64_t dx = -1; dx <= 1; ++dx) {
-        for (int64_t dy = -1; dy <= 1; ++dy) {
+    for (int64_t dx = -2; dx <= 2; ++dx) {
+        for (int64_t dy = -2; dy <= 2; ++dy) {
             int64_t key = common::grid_key_from_xy(xy.first + dx, xy.second + dy);
             auto it = grid_.find(key);
             if (it == grid_.end()) continue;

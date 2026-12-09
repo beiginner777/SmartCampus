@@ -10,7 +10,7 @@
 用法：
   python scripts/m2_aoi_sim.py [center_lat] [center_lng] [n_bots] [gw_host] [gw_port] [auth_port]
 
-默认：center=(39.9500, 116.3000)、n_bots=8、网关 127.0.0.1:9000、Auth 8080
+默认：center=(23.126369, 113.339764)、n_bots=20、网关 127.0.0.1:9000、Auth 8080
 （把 center 改成真机实际所在坐标，或真机定位到 center 附近，二者在同一片 300m 邻域即可）
 
 验收步骤：
@@ -33,9 +33,10 @@ import urllib.request
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
-CENTER_LAT = float(sys.argv[1]) if len(sys.argv) > 1 else 39.9500
-CENTER_LNG = float(sys.argv[2]) if len(sys.argv) > 2 else 116.3000
-N_BOTS = int(sys.argv[3]) if len(sys.argv) > 3 else 8
+CENTER_LAT = float(sys.argv[1]) if len(sys.argv) > 1 else 23.126486
+CENTER_LNG = float(sys.argv[2]) if len(sys.argv) > 2 else 113.340148
+MAX_RADIUS = 80  # bot 活动半径（米），限制在真机所在格子附近（允许一点误差）
+N_BOTS = int(sys.argv[3]) if len(sys.argv) > 3 else 20
 GW_HOST = sys.argv[4] if len(sys.argv) > 4 else "127.0.0.1"
 GW_PORT = int(sys.argv[5]) if len(sys.argv) > 5 else 9000
 AUTH_PORT = int(sys.argv[6]) if len(sys.argv) > 6 else 8080
@@ -92,24 +93,34 @@ def offset_meters(lat, lng, dx_m, dy_m):
     return lat + dlat, lng + dlng
 
 
+def distance_meters(lat1, lng1, lat2, lng2):
+    """两点间近似距离（米），用于限制 bot 活动范围。"""
+    dy = (lat2 - lat1) * 111320.0
+    dx = (lng2 - lng1) * 111320.0 * math.cos(math.radians(lat1))
+    return math.sqrt(dx * dx + dy * dy)
+
 class Bot(threading.Thread):
     def __init__(self, idx):
         super().__init__(daemon=True)
         self.idx = idx
         self.username = f"bot_{idx}"
         self.nickname = f"路人{idx}"
-        # 初始位置：中心周围随机方向、半径 30~250m
+        # 初始位置：中心周围随机方向、半径 30~100m（更集中，增加真机附近撞到 bot 的概率）
         ang = random.uniform(0, 2 * math.pi)
-        r = random.uniform(30, 250)
+        r = random.uniform(30, 100)
         self.lat, self.lng = offset_meters(CENTER_LAT, CENTER_LNG, r * math.cos(ang), r * math.sin(ang))
         self.sock = None
         self.buf = b""
         self.seq = 1
 
     def run(self):
-        http_post("/register", {"username": self.username, "password": "123456",
-                                "role": 0, "nickname": self.nickname})
+        # 先尝试登录：已注册的 bot 直接登录，跳过注册（避免多次模拟重复走注册流程）
         login = http_post("/login", {"username": self.username, "password": "123456"})
+        if login.get("code") != 0:
+            # 登录失败 = 未注册（bot 密码固定，不存在密码错），先注册再登录
+            http_post("/register", {"username": self.username, "password": "123456",
+                                    "role": 0, "nickname": self.nickname})
+            login = http_post("/login", {"username": self.username, "password": "123456"})
         if login.get("code") != 0:
             print(f"[{self.nickname}] 登录失败: {login}")
             return
@@ -165,10 +176,14 @@ class Bot(threading.Thread):
         print(f"[{self.nickname}] 下线")
 
     def random_walk(self):
-        """每次上报小步随机移动（±25m），模拟缓慢走动。"""
+        """每次上报小步随机移动（±25m），但限制在中心 MAX_RADIUS 内，超出则反向。"""
         dx = random.uniform(-25, 25)
         dy = random.uniform(-25, 25)
-        self.lat, self.lng = offset_meters(self.lat, self.lng, dx, dy)
+        new_lat, new_lng = offset_meters(self.lat, self.lng, dx, dy)
+        if distance_meters(CENTER_LAT, CENTER_LNG, new_lat, new_lng) > MAX_RADIUS:
+            # 超出活动范围，反向（reflect），保证 bot 始终在真机所在格子附近
+            new_lat, new_lng = offset_meters(self.lat, self.lng, -dx, -dy)
+        self.lat, self.lng = new_lat, new_lng
 
     def on_packet(self, mt, body):
         try:

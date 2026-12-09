@@ -11,8 +11,8 @@
 namespace gateway {
 
 namespace {
-
-std::string json_to_string(const Json::Value& v) {
+    
+    std::string json_to_string(const Json::Value& v) {
     Json::FastWriter w;
     std::string s = w.write(v);
     while (!s.empty() && (s.back() == '\n' || s.back() == '\r')) {
@@ -82,6 +82,7 @@ void AoiService::handle_position_report(const SessionPtr& session, const common:
     double lng = req.isMember("lng") ? req["lng"].asDouble() : 0.0;
     double lat = req.isMember("lat") ? req["lat"].asDouble() : 0.0;
     uint32_t uid = session->uid();
+    LOG_DEBUG("[AOI] 收到坐标上报 uid={} ({:.6f}, {:.6f})", uid, lng, lat);
 
     // 写 Redis 坐标缓存（供跨网关 / 找搭子 / 帖子过滤查询）
     redis_.set("coord:" + std::to_string(uid), std::to_string(lat) + "," + std::to_string(lng));
@@ -106,6 +107,7 @@ void AoiService::handle_position_report(const SessionPtr& session, const common:
         std::string enter_body = make_user_enter(uid, lat, lng, session->nickname());
         for (auto& n : nearby) {
             tcp_.send_to(n.uid, static_cast<uint16_t>(common::MsgType::kUserEnter), enter_body);
+            LOG_INFO("[AOI] 向 uid={} 广播：uid={} 进入了其所在格子", n.uid, uid);
         }
         return;
     }
@@ -118,16 +120,21 @@ void AoiService::handle_position_report(const SessionPtr& session, const common:
 
     for (auto& n : diff.entered) {
         tcp_.send_to(n.uid, static_cast<uint16_t>(common::MsgType::kUserEnter), enter_body);
+        LOG_INFO("[AOI] 向 uid={} 广播：uid={} 进入了其所在格子", n.uid, uid);
         session->send_packet(static_cast<uint16_t>(common::MsgType::kUserEnter), 0,
                              make_user_enter(n.uid, n.lat, n.lng, nickname_of(n.uid)));
+        LOG_INFO("[AOI] 向 uid={} 广播：uid={} 进入了其所在格子", uid, n.uid);
     }
     for (auto& n : diff.left) {
         tcp_.send_to(n.uid, static_cast<uint16_t>(common::MsgType::kUserLeave), leave_body);
+        LOG_INFO("[AOI] 向 uid={} 广播：uid={} 离开了其所在格子", n.uid, uid);
         session->send_packet(static_cast<uint16_t>(common::MsgType::kUserLeave), 0,
                              make_user_leave(n.uid));
+        LOG_INFO("[AOI] 向 uid={} 广播：uid={} 离开了其所在格子", uid, n.uid);
     }
     for (auto& n : diff.stayed) {
         tcp_.send_to(n.uid, static_cast<uint16_t>(common::MsgType::kPositionUpdate), update_body);
+        LOG_INFO("[AOI] 向 uid={} 广播：uid={} 位置更新", n.uid, uid);
     }
 
     Json::Value resp;
@@ -151,6 +158,7 @@ void AoiService::remove_from_aoi(uint32_t uid) {
     std::string body = make_user_leave(uid);
     for (auto& n : neighbors) {
         tcp_.send_to(n.uid, static_cast<uint16_t>(common::MsgType::kUserLeave), body);
+        LOG_INFO("[AOI] 向 uid={} 广播：uid={} 离开了其所在格子", n.uid, uid);
     }
 }
 
