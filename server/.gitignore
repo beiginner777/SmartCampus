@@ -35,9 +35,16 @@ third-party/_fetchcontent/
 third-party/_deps/
 third-party/_build/
 
+# ================= 生成的 libpq 导入库 =================
+third-party/libpq/
+
 # ================= 运行时产物 =================
 logs/
 *.log
+
+# ================= Python =================
+__pycache__/
+*.pyc
 
 # ================= IDE / 编辑器 =================
 .vscode/

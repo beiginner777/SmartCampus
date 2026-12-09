@@ -19,4 +19,25 @@ struct PacketHeader {
 constexpr uint32_t kHeaderSize = sizeof(PacketHeader);  // 10 字节
 constexpr uint32_t kMaxPacketSize = 1024 * 1024;        // 单包上限 1MB
 
+// 消息类型：低 15 位为请求/通知编号，0x8000 位表示响应
+// 0x0001/0x0002 原为 register/login，已迁移到 HTTP AuthServer（编号保留不用）
+enum class MsgType : uint16_t {
+    kAuthReq = 0x0006,       // 首包鉴权：携带 JWT token
+    kHeartbeatReq = 0x0003,  // 心跳
+    kLogoutReq = 0x0004,     // 登出
+    kPositionReportReq = 0x0007,  // 坐标上报：{"lng","lat"}
+
+    kAuthResp = 0x8006,
+    kHeartbeatResp = 0x8003,
+    kLogoutResp = 0x8004,
+    kKickNotify = 0x8005,    // 服务端推送：已在别处登录/心跳超时
+    kPositionReportResp = 0x8007,  // {"code","nearby":[{"uid","lng","lat","nickname"}]}
+    kUserEnter = 0x8008,     // 推送：{"uid","lng","lat","nickname"}
+    kUserLeave = 0x8009,     // 推送：{"uid"}
+    kPositionUpdate = 0x800A,// 推送：{"uid","lng","lat"}
+    kError = 0x8000,
+};
+
+constexpr bool is_response(uint16_t msg_type) { return (msg_type & 0x8000u) != 0; }
+
 }  // namespace common
