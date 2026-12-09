@@ -3,37 +3,11 @@
 #include "logger.h"
 #include "password.h"
 
-#include "gateway.grpc.pb.h"
-#include "gateway.pb.h"
-
-#include <grpcpp/grpcpp.h>
-
 #include <cstdlib>
 #include <ctime>
 #include <string>
 
 namespace auth {
-
-namespace {
-
-// gRPC 踢人：连接指定网关的 KickUser
-void kick_user_via_grpc(const std::string& addr, uint32_t uid) {
-    auto channel = grpc::CreateChannel(addr, grpc::InsecureChannelCredentials());
-    auto stub = gatewayrpc::GatewayControl::NewStub(channel);
-    gatewayrpc::KickUserRequest req;
-    req.set_uid(uid);
-    req.set_reason("已在别处登录");
-    gatewayrpc::KickUserResponse resp;
-    grpc::ClientContext ctx;
-    grpc::Status status = stub->KickUser(&ctx, req, &resp);
-    if (status.ok()) {
-        LOG_INFO("gRPC 踢人成功 uid={} gateway={}", uid, addr);
-    } else {
-        LOG_WARN("gRPC 踢人失败 uid={} gateway={}: {}", uid, addr, status.error_message());
-    }
-}
-
-}  // namespace
 
 Json::Value handle_register(const Json::Value& req, AuthContext& st) {
     std::string username = req.isMember("username") ? req["username"].asString() : "";
@@ -120,7 +94,7 @@ Json::Value handle_login(const Json::Value& req, AuthContext& st) {
     // 异地登录互踢：查路由表 conn:{uid}（网关鉴权成功时写），gRPC 通知对应网关踢旧连接
     auto old_gateway = st.redis.get("conn:" + std::to_string(uid));
     if (old_gateway) {
-        kick_user_via_grpc(*old_gateway, uid);
+        st.kick.KickUser(*old_gateway, uid, "已在别处登录");
     }
 
     resp["code"] = 0;

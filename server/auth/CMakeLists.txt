@@ -2,7 +2,8 @@
 add_executable(auth
     src/main.cpp
     src/http_server.cpp
-    src/auth_handler.cpp)
+    src/auth_handler.cpp
+    src/kick_grpc_client.cpp)
 
 target_include_directories(auth PRIVATE include)
 
