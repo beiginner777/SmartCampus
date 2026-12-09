@@ -4,7 +4,6 @@
 #include "password.h"
 
 #include <cstdlib>
-#include <ctime>
 #include <string>
 
 namespace auth {
@@ -87,14 +86,12 @@ Json::Value handle_login(const Json::Value& req, AuthContext& st) {
         return resp;
     }
 
-    int64_t now = static_cast<int64_t>(std::time(nullptr));
-    int64_t exp = now + st.jwt_expire_seconds;
-    std::string token = st.jwt.sign(uid, username, exp, nickname);
+    std::string token = st.jwt.sign(uid, username, nickname);
 
     // 异地登录互踢：查路由表 conn:{uid}（网关鉴权成功时写），gRPC 通知对应网关踢旧连接
     auto old_gateway = st.redis.get("conn:" + std::to_string(uid));
     if (old_gateway) {
-        st.kick.KickUser(*old_gateway, uid, "已在别处登录");
+        st.gateway.KickUser(*old_gateway, uid, "已在别处登录");
     }
 
     resp["code"] = 0;
@@ -117,9 +114,7 @@ Json::Value handle_refresh(const Json::Value& req, AuthContext& st) {
         resp["msg"] = "无效或过期的 token";
         return resp;
     }
-    int64_t now = static_cast<int64_t>(std::time(nullptr));
-    int64_t exp = now + st.jwt_expire_seconds;
-    std::string new_token = st.jwt.sign(payload.uid, payload.username, exp, payload.nickname);
+    std::string new_token = st.jwt.sign(payload.uid, payload.username, payload.nickname);
     resp["code"] = 0;
     resp["token"] = new_token;
     return resp;

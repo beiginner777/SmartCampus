@@ -28,7 +28,7 @@ void send_json(const AuthService::SessionPtr& s, uint16_t msg_type, uint32_t seq
 }  // namespace
 
 AuthService::AuthService(TcpServer& tcp, common::RedisPool& redis, common::JwtCfg jwt_cfg)
-    : tcp_(tcp), redis_(redis), jwt_(jwt_cfg.secret), jwt_expire_seconds_(jwt_cfg.expire_seconds) {
+    : tcp_(tcp), redis_(redis), jwt_(jwt_cfg.secret, jwt_cfg.expire_seconds), jwt_expire_seconds_(jwt_cfg.expire_seconds) {
     using common::MsgType;
     router_.register_handler(static_cast<uint16_t>(MsgType::kAuthReq),
                              [this](SessionPtr s, const common::Packet& pkt) {

@@ -27,16 +27,18 @@ std::vector<std::string> split(const std::string& s, char sep) {
 }
 }  // namespace
 
-JwtAuth::JwtAuth(std::string secret) : secret_(std::move(secret)) {}
+JwtAuth::JwtAuth(std::string secret, int expire_seconds)
+    : secret_(std::move(secret)), expire_seconds_(expire_seconds) {}
 
-std::string JwtAuth::sign(uint32_t uid, const std::string& username, int64_t exp,
+std::string JwtAuth::sign(uint32_t uid, const std::string& username,
                           const std::string& nickname) const {
     Json::Value payload;
     payload["uid"] = static_cast<Json::Value::UInt>(uid);
     payload["username"] = username;
     payload["nickname"] = nickname;
-    payload["iat"] = static_cast<Json::Value::Int>(std::time(nullptr));  // 签发时间戳
-    payload["exp"] = static_cast<Json::Value::Int>(exp);  // jsoncpp 0.5.0 仅 32 位 int
+    int64_t now = static_cast<int64_t>(std::time(nullptr));
+    payload["iat"] = static_cast<Json::Value::Int>(now);  // 签发时间戳
+    payload["exp"] = static_cast<Json::Value::Int>(now + expire_seconds_);  // jsoncpp 0.5.0 仅 32 位 int
 
     Json::FastWriter writer;
     std::string payload_json = writer.write(payload);

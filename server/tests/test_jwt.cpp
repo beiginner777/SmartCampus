@@ -1,7 +1,5 @@
 #include <gtest/gtest.h>
 
-#include <ctime>
-
 #include "crypto.h"
 #include "jwt_auth.h"
 #include "password.h"
@@ -25,8 +23,8 @@ TEST(CryptoTest, Base64UrlRoundtrip) {
 }
 
 TEST(JwtTest, SignVerifyRoundtrip) {
-    JwtAuth auth("my-secret");
-    auto token = auth.sign(123, "alice", std::time(nullptr) + 3600);
+    JwtAuth auth("my-secret", 3600);
+    auto token = auth.sign(123, "alice");
     JwtPayload p;
     ASSERT_TRUE(auth.verify(token, p));
     EXPECT_EQ(p.uid, 123u);
@@ -34,8 +32,8 @@ TEST(JwtTest, SignVerifyRoundtrip) {
 }
 
 TEST(JwtTest, TamperRejected) {
-    JwtAuth auth("my-secret");
-    auto token = auth.sign(1, "bob", std::time(nullptr) + 3600);
+    JwtAuth auth("my-secret", 3600);
+    auto token = auth.sign(1, "bob");
     auto dot = token.find('.');
     std::string tampered = token;
     tampered[dot + 1] = (tampered[dot + 1] == 'A') ? 'B' : 'A';
@@ -44,16 +42,16 @@ TEST(JwtTest, TamperRejected) {
 }
 
 TEST(JwtTest, ExpiredRejected) {
-    JwtAuth auth("my-secret");
-    auto token = auth.sign(1, "bob", std::time(nullptr) - 10);  // 已过期
+    JwtAuth auth("my-secret", -10);  // 负有效期，签发即过期
+    auto token = auth.sign(1, "bob");
     JwtPayload p;
     EXPECT_FALSE(auth.verify(token, p));
 }
 
 TEST(JwtTest, WrongSecretRejected) {
-    JwtAuth a("secret-a");
-    JwtAuth b("secret-b");
-    auto token = a.sign(1, "bob", std::time(nullptr) + 3600);
+    JwtAuth a("secret-a", 3600);
+    JwtAuth b("secret-b", 3600);
+    auto token = a.sign(1, "bob");
     JwtPayload p;
     EXPECT_FALSE(b.verify(token, p));
 }

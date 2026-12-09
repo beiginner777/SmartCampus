@@ -1,4 +1,4 @@
-#include "kick_grpc_client.h"
+#include "gateway_grpc_client.h"
 
 #include "logger.h"
 
@@ -12,7 +12,7 @@ namespace {
 constexpr size_t kPoolSize = 2;  // 每个 peer 的连接池大小（gRPC channel 多路复用，不需要太多）
 }  // namespace
 
-void KickGrpcClient::KickUser(const std::string& addr, uint32_t uid, const std::string& reason) {
+void GatewayGrpcClient::KickUser(const std::string& addr, uint32_t uid, const std::string& reason) {
     Pool* pool = get_or_create_pool(addr);
     auto stub = pool->acquire();
     gatewayrpc::KickUserRequest req;
@@ -29,7 +29,7 @@ void KickGrpcClient::KickUser(const std::string& addr, uint32_t uid, const std::
     }
 }
 
-KickGrpcClient::Pool* KickGrpcClient::get_or_create_pool(const std::string& addr) {
+GatewayGrpcClient::Pool* GatewayGrpcClient::get_or_create_pool(const std::string& addr) {
     std::lock_guard<std::mutex> lock(mutex_);
     auto it = pools_.find(addr);
     if (it != pools_.end()) {

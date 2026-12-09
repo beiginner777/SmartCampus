@@ -1,7 +1,7 @@
 #pragma once
 
+#include "gateway_grpc_client.h"
 #include "jwt_auth.h"
-#include "kick_grpc_client.h"
 #include "pg_pool.h"
 #include "redis_pool.h"
 
@@ -14,8 +14,7 @@ struct AuthContext {
     common::PgPool& pg;
     common::RedisPool& redis;
     common::JwtAuth& jwt;
-    int jwt_expire_seconds;
-    KickGrpcClient& kick;  // gRPC 踢人客户端（连接池）
+    GatewayGrpcClient& gateway;  // gRPC 客户端（连接池，调 Gateway 控制面）
 };
 
 // 业务处理：返回 JSON（code=0 成功，非 0 错误）

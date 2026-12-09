@@ -16,10 +16,11 @@ struct JwtPayload {
 // JWT HS256 无状态鉴权
 class JwtAuth {
 public:
-    explicit JwtAuth(std::string secret);
+    // secret: HS256 密钥；expire_seconds: token 有效期（秒），sign 时自动计算 exp = now + expire_seconds
+    JwtAuth(std::string secret, int expire_seconds);
 
     // 签发 token（header.payload.signature）；nickname 带默认值，向后兼容旧调用
-    std::string sign(uint32_t uid, const std::string& username, int64_t exp,
+    std::string sign(uint32_t uid, const std::string& username,
                      const std::string& nickname = "") const;
 
     // 校验签名与过期，成功返回 true 并填充 payload
@@ -27,6 +28,7 @@ public:
 
 private:
     std::string secret_;
+    int expire_seconds_ = 0;  // token 有效期（秒），sign 时 exp = now + expire_seconds_
 };
 
 }  // namespace common
