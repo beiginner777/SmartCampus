@@ -1,0 +1,27 @@
+#!/bin/sh
+
+msg_file="$1"
+first_line=$(head -n 1 "$msg_file")
+first_line=$(printf '%s' "$first_line" | tr -d '\r')
+
+case "$first_line" in
+  Merge*|Revert*) exit 0 ;;
+esac
+
+pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-zA-Z0-9_-]+\))?: .+'
+
+if ! printf '%s\n' "$first_line" | grep -Eq "$pattern"; then
+  echo "❌ 提交信息格式错误"
+  echo "正确格式：<type>(<scope>): <subject>"
+  echo "示例：feat(gateway): 增加长度前缀拆包与 AUTH_REQ 鉴权"
+  echo "可用 type：feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert"
+  echo "当前提交：$first_line"
+  exit 1
+fi
+
+if printf '%s\n' "$first_line" | grep -Eq '\.$'; then
+  echo "❌ subject 不要以句号结尾"
+  exit 1
+fi
+
+exit 0
