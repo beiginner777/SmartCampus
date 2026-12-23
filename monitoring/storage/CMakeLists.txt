@@ -7,4 +7,4 @@ add_library(storage STATIC
 )
 
 target_include_directories(storage PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
-target_link_libraries(storage PUBLIC Qt5::Sql core)
+target_link_libraries(storage PUBLIC Qt5::Sql base)

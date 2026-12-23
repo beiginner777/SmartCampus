@@ -41,7 +41,7 @@ void MainWindow::initUI() {
 
     // 设置控件大小范围
     nav_->setMinimumWidth(180);
-    nav_->setMaximumWidth(300);
+    nav_->setMaximumWidth(350);
 
     // 防止控件不可见
     splitter_->setChildrenCollapsible(false);
