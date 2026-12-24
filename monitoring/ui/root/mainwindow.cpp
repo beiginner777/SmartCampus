@@ -40,7 +40,7 @@ void MainWindow::initUI() {
     splitter_->addWidget(stack_);
 
     // 设置控件大小范围
-    nav_->setMinimumWidth(180);
+    nav_->setMinimumWidth(150);
     nav_->setMaximumWidth(350);
 
     // 防止控件不可见
@@ -65,6 +65,10 @@ void MainWindow::addPanel(const QString& name, QWidget* w) {
         lbl->setAlignment(Qt::AlignCenter);
         w = lbl;
     }
-    nav_->addItem(name);
+    QListWidgetItem* item = new QListWidgetItem(name);
+    QFont font;
+    font.setPointSize(9);
+    item->setFont(font);
+    nav_->addItem(item);
     stack_->addWidget(w);
 }

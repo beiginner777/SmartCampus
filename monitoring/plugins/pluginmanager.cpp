@@ -15,7 +15,7 @@ PluginManager::PluginManager() {
 PluginManager::~PluginManager() {
     delete builtin_;
     for (QPluginLoader* loader : loaders_) {
-        // 一个插件可能被多个 QPluginLoader 实例同时引用。只有当所有实例都调用了 unload()
+        // 一个插件可能被多个 QPluginLoader 实例同时引用。只有当所有实例都调用了 unload()，才去卸载插件
         loader->unload();
     }
     qDeleteAll(loaders_);
@@ -43,7 +43,7 @@ void PluginManager::loadPlugins(const QString& dir) {
                 << "version=" << md.value(QStringLiteral("version")).toString()
                 << "type=" << md.value(QStringLiteral("type")).toString();
 
-        // 加载插件
+        // 加载插件，返回插件实例
         QObject* instance = loader->instance();
         if (!instance) {
             qWarning() << "插件加载失败:" << fileName << loader->errorString();

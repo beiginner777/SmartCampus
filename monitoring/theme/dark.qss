@@ -25,7 +25,7 @@ QListWidget {
     outline: none;
 }
 QListWidget::item {
-    height: 40px;
+    height: 60px;
     padding-left: 16px;
     border: none;
 }

@@ -10,7 +10,7 @@ set(CMAKE_AUTORCC ON)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-find_package(Qt5 COMPONENTS Widgets Sql Test REQUIRED)
+find_package(Qt5 COMPONENTS Widgets Sql Network Test REQUIRED)
 
 # spdlog（header-only，vendored 在 third_party/spdlog）
 add_library(spdlog INTERFACE)
@@ -22,6 +22,7 @@ enable_testing()
 add_subdirectory(protocol)
 add_subdirectory(logger)
 add_subdirectory(base)
+add_subdirectory(net)
 add_subdirectory(storage)
 add_subdirectory(ui)
 add_subdirectory(theme)
