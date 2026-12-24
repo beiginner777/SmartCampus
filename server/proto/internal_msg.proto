@@ -1,17 +1,66 @@
-// 内部通信协议定义 (Gateway <-> Logic)
-// M0 阶段仅占位, 待 M1 引入 protobuf + gRPC 时实现。
+// 内部通信协议 (Gate <-> Main / Agent)
+//   - 上行：Gate 把客户端业务消息转发给业务节点（Gate=客户端，Main/Agent=服务端）
+//   - 下行：业务节点请求 Gate 向客户端下发消息（业务节点=客户端，Gate=服务端）
 //
-// 设计思路 (见设计方案):
-//   - Gateway (C++) 负责接入 + AOI 空间索引, 业务规则在 Logic (Lua)
-//   - 二者之间通过 gRPC 转发业务消息, 实现"网络 I/O 与业务解耦"
-//   - Gateway 掉线不影响 Logic, 反之亦然, 防雪崩
+// 设计说明（信封模式）：
+//   body 用 bytes 透传客户端原始 JSON，而非在 proto 里定义每个业务消息字段。
+//   因为 ForwardMessage 是承载几十种业务消息（登录/考勤/聊天...）的多态信封：
+//   gate 保持「薄转发」不解析业务内容，业务 JSON 下沉到 main/agent 的 Lua 里用 jsoncpp 解析；
+//   只有控制面接口（如 KickUser）才在 proto 里定义字段，数据面转发用 bytes 透传。
+//
+// 生成命令（同 gateway.proto，需手动重跑）：
+//   protoc -I proto --cpp_out=proto --grpc_out=proto \
+//     --plugin=protoc-gen-grpc=<grpc_cpp_plugin.exe> proto/internal_msg.proto
 
 syntax = "proto3";
 
 package smartcampus.internal;
 
-// 示例: 业务消息转发信封 (后续补充)
-message InternalEnvelope {
-  string route = 1;   // 路由到哪个 Logic 节点
-  bytes  payload = 2; // 客户端原始二进制包体
+// ---------------------------------------------------------------------------
+// 上行：Gate 转发客户端消息给 Main
+// ---------------------------------------------------------------------------
+service MainService {
+  rpc ForwardMessage(ForwardMessageRequest) returns (ForwardMessageResponse);
+  // HTTP 登录/注册（同步请求-响应）：gate 的 HTTP 入口转发给 main
+  rpc HandleHttp(HttpRequest) returns (HttpResponse);
+}
+
+message HttpRequest {
+  string path = 1;                // "/register" / "/login" / "/refresh"
+  map<string, string> params = 2; // 解析后的 HTTP body 字段（扁平字符串）
+}
+
+message HttpResponse {
+  int32 code = 1;                 // 0=成功
+  string body = 2;                // 响应 JSON 字符串
+}
+
+message ForwardMessageRequest {
+  string conn_id = 1;   // Gate 侧连接标识（Main 下行时凭它回找连接）
+  uint32 uid = 2;       // 已鉴权用户 id；0 表示未鉴权（如 AUTH_REQ）
+  uint32 seq = 3;       // 客户端请求 seq（下行响应时原样带回，用于匹配）
+  uint32 msg_type = 4;  // 业务消息类型（uint16 值域；proto3 无 uint16，用 uint32）
+  bytes  body = 5;      // 客户端原始 JSON body
+}
+
+message ForwardMessageResponse {
+  int32 code = 1;       // 0=成功
+}
+
+// ---------------------------------------------------------------------------
+// 下行：Main 请求 Gate 向客户端下发消息
+// ---------------------------------------------------------------------------
+service GatewayService {
+  rpc SendToClient(SendToClientRequest) returns (SendToClientResponse);
+}
+
+message SendToClientRequest {
+  string conn_id = 1;   // 目标连接
+  uint32 msg_type = 2;  // 下行消息类型
+  uint32 seq = 3;       // 响应 seq（对应客户端请求；主动推送则为 0）
+  bytes  body = 4;      // 下行 JSON body
+}
+
+message SendToClientResponse {
+  int32 code = 1;       // 0=成功，非 0=失败（如连接不存在）
 }

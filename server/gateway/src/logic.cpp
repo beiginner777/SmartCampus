@@ -9,8 +9,9 @@
 
 namespace gateway {
 
-Logic::Logic(TcpServer& tcp, common::RedisPool& redis, common::JwtCfg jwt_cfg, int worker_count)
-    : auth_(tcp, redis, jwt_cfg), aoi_(tcp, redis) {
+Logic::Logic(TcpServer& tcp, common::RedisPool& redis, common::JwtCfg jwt_cfg, int worker_count,
+             MainClient& main)
+    : auth_(tcp, redis, jwt_cfg), aoi_(tcp, redis), main_(main) {
     for (int i = 0; i < worker_count; ++i) {
         workers_.push_back(std::make_unique<LogicWorker>(this));
     }
@@ -25,10 +26,16 @@ void Logic::post_message(SessionPtr session, common::Packet pkt) {
 }
 
 void Logic::dispatch(SessionPtr session, common::Packet pkt) {
-    if (pkt.msg_type == static_cast<uint16_t>(common::MsgType::kPositionReportReq)) {
-        aoi_.handle_packet(session, pkt);
+    uint16_t mt = pkt.msg_type;
+    if (mt == static_cast<uint16_t>(common::MsgType::kPositionReportReq)) {
+        aoi_.handle_packet(session, pkt);  // AOI 暂留 gate
+    } else if (mt == static_cast<uint16_t>(common::MsgType::kAuthReq) ||
+               mt == static_cast<uint16_t>(common::MsgType::kHeartbeatReq) ||
+               mt == static_cast<uint16_t>(common::MsgType::kLogoutReq)) {
+        auth_.handle_packet(session, pkt);  // 鉴权/心跳/登出暂留（A4 迁 main）
     } else {
-        auth_.handle_packet(session, pkt);
+        // 其余消息转发给 main
+        main_.forward(session->remote(), session->uid(), pkt.seq, mt, pkt.body);
     }
 }
 

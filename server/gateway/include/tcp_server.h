@@ -50,6 +50,11 @@ public:
     void refresh_conn(uint32_t uid);                            // 心跳刷新 conn:{uid}
     void kick_uid(uint32_t uid, const std::string& reason);     // 异地互踢
 
+    // conn_id → Session（所有连接，供 GatewayService 下行 SendToClient 用）
+    void register_conn(const SessionPtr& session);
+    void unregister_conn(const std::string& conn_id);
+    SessionPtr find_conn(const std::string& conn_id);
+
     // 回调：连接建立 / 收到完整包 / 连接断开（断开时已先清理连接表）
     std::function<void(const SessionPtr&)> on_connected;
     std::function<void(const SessionPtr&, const common::Packet&)> on_packet;
@@ -69,7 +74,8 @@ private:
     std::string gateway_grpc_addr_;  // 本网关 gRPC 地址，写入路由表
 
     std::mutex mutex_;
-    std::unordered_map<uint32_t, std::weak_ptr<Session>> sessions_;  // uid → 连接
+    std::unordered_map<uint32_t, std::weak_ptr<Session>> sessions_;        // uid → 连接
+    std::unordered_map<std::string, std::weak_ptr<Session>> conn_sessions_;  // conn_id → 连接
 };
 
 }  // namespace gateway
