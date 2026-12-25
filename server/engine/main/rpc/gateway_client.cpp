@@ -1,4 +1,4 @@
-#include "rpc_client.h"
+#include "gateway_client.h"
 
 #include "logger.h"
 
@@ -6,12 +6,12 @@
 
 namespace mainnode {
 
-GrpcRpcClient::GrpcRpcClient(std::string gate_addr) {
+GatewayClient::GatewayClient(std::string gate_addr) {
     auto channel = grpc::CreateChannel(std::move(gate_addr), grpc::InsecureChannelCredentials());
     stub_ = smartcampus::internal::GatewayService::NewStub(channel);
 }
 
-void GrpcRpcClient::send_to(const std::string& conn_id, uint32_t msg_type,
+void GatewayClient::send_to(const std::string& conn_id, uint32_t msg_type,
                             uint32_t seq, const std::string& body) {
     smartcampus::internal::SendToClientRequest req;
     req.set_conn_id(conn_id);

@@ -4,7 +4,7 @@
 #include "logger.h"
 #include "pg_pool.h"
 #include "redis_pool.h"
-#include "rpc_client.h"
+#include "gateway_client.h"
 
 #include <csignal>
 #include <cstdio>
@@ -19,7 +19,7 @@ using common::JwtAuth;
 using common::Logger;
 using common::PgPool;
 using common::RedisPool;
-using mainnode::GrpcRpcClient;
+using mainnode::GatewayClient;
 using mainnode::Context;
 using mainnode::Engine;
 
@@ -87,7 +87,7 @@ int main(int argc, char* argv[]) {
         // 下行 gRPC 客户端：main 经 gate 下发消息
         std::string gate_grpc_addr =
             cfg.gateway_grpc.host + ":" + std::to_string(cfg.gateway_grpc.port);
-        GrpcRpcClient rpc(gate_grpc_addr);
+        GatewayClient rpc(gate_grpc_addr);
 
         Context ctx;
         ctx.pg = &pg;

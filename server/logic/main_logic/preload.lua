@@ -1,7 +1,6 @@
 -- main_logic/preload.lua：main 节点入口
 
-for_maker = {}   -- 协议（msg_type 或 HTTP path）→ handler
-for_caller = {}  -- 回包封装
+for_maker = {}   -- 协议（msg_type 或 HTTP path）→ handler（for_caller 由引擎注册）
 
 -- 基础能力：模块化加载 + 热更新
 base = {
@@ -13,7 +12,7 @@ base = {
 -- TCP 测试协议 0x9999
 local function on_test(conn_id, uid, seq, body)
     log.info("main 收到 uid=" .. uid .. " body=" .. body)
-    for_caller.send(conn_id, 0x8999, seq, '{"reply":"hello from main"}')
+    for_caller.c_test_resp(conn_id, seq, '{"reply":"hello from main"}')
 end
 
 -- 测试协议
@@ -25,11 +24,6 @@ function __ProtocolMessageDispatch(msg_id, ...)
     if handler then
         return handler(...)   -- 透传返回值（HTTP 用，TCP 忽略）
     end
-end
-
--- 回包封装
-function for_caller.send(conn_id, msg_type, seq, body)
-    rpc.send_to(conn_id, msg_type, seq, body)
 end
 
 -- main节点的启动入口

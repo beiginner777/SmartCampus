@@ -23,7 +23,7 @@ void bind_all(lua_State* L, Context& ctx) {
     lua_pushlightuserdata(L, &ctx);
     lua_setglobal(L, kCtxKey);
 
-    register_rpc_module(L);
+    register_for_caller_module(L);
     register_log_module(L);
     register_user_module(L);
     register_jwt_module(L);

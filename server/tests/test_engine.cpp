@@ -4,7 +4,7 @@
 #include <vector>
 
 #include "engine.h"
-#include "rpc_client.h"
+#include "gateway_client.h"
 
 namespace {
 

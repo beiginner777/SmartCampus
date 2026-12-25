@@ -18,9 +18,9 @@ public:
 };
 
 // 真实实现：gRPC 调 GatewayService.SendToClient（gate 是 GatewayService 服务端）
-class GrpcRpcClient : public RpcClient {
+class GatewayClient : public RpcClient {
 public:
-    explicit GrpcRpcClient(std::string gate_addr);
+    explicit GatewayClient(std::string gate_addr);
 
     void send_to(const std::string& conn_id, uint32_t msg_type,
                  uint32_t seq, const std::string& body) override;

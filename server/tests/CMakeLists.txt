@@ -18,13 +18,13 @@ add_executable(test_engine
     test_engine.cpp
     ${CMAKE_SOURCE_DIR}/engine/main/engine.cpp
     ${CMAKE_SOURCE_DIR}/engine/main/binder/binder.cpp
-    ${CMAKE_SOURCE_DIR}/engine/main/binder/rpc_module.cpp
+    ${CMAKE_SOURCE_DIR}/engine/main/binder/for_caller_module.cpp
     ${CMAKE_SOURCE_DIR}/engine/main/binder/log_module.cpp
     ${CMAKE_SOURCE_DIR}/engine/main/binder/user_module.cpp
     ${CMAKE_SOURCE_DIR}/engine/main/binder/jwt_module.cpp
     ${CMAKE_SOURCE_DIR}/engine/main/binder/pwd_module.cpp
     ${CMAKE_SOURCE_DIR}/engine/main/binder/json_module.cpp
-    ${CMAKE_SOURCE_DIR}/engine/main/rpc/rpc_client.cpp)
+    ${CMAKE_SOURCE_DIR}/engine/main/rpc/gateway_client.cpp)
 target_include_directories(test_engine PRIVATE
     ${CMAKE_SOURCE_DIR}/engine/main
     ${CMAKE_SOURCE_DIR}/engine/main/binder
