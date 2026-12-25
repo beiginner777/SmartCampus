@@ -2,6 +2,8 @@ add_executable(monitoring
     ${PROJECT_SOURCE_DIR}/main.cpp
     root/mainwindow.cpp
     root/mainwindow.h
+    dashboard/monitordashboard.cpp
+    dashboard/monitordashboard.h
     test/widgetstestpage.cpp
     test/widgetstestpage.h
     login/logindialog.cpp

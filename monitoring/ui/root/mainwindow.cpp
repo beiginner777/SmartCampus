@@ -9,6 +9,7 @@
 #include <QSplitter>
 
 #include "thememanager.h"
+#include "dashboard/monitordashboard.h"
 #include "test/widgetstestpage.h"
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
@@ -49,7 +50,7 @@ void MainWindow::initUI() {
 
     setCentralWidget(central);
 
-    addPanel("监控大屏", nullptr);
+    addPanel("监控大屏", new MonitorDashboard(this));
     addPanel("协议调试", nullptr);
     addPanel("模拟学生", nullptr);
     addPanel("配置面板", nullptr);
