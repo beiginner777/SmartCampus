@@ -77,7 +77,7 @@ void Engine::init_lua() {
 
     bind_all(lua_, ctx_);
 
-    std::string script = script_dir_ + "/init.lua";
+    std::string script = script_dir_ + "/preload.lua";
     if (luaL_loadfile(lua_, script.c_str()) != 0 ||
         lua_pcall(lua_, 0, 0, 0) != 0) {
         std::string err = lua_tostring(lua_, -1) ? lua_tostring(lua_, -1) : "unknown";
@@ -87,10 +87,10 @@ void Engine::init_lua() {
         throw std::runtime_error("load script failed: " + err);
     }
 
-    lua_getglobal(lua_, "__init__");
+    lua_getglobal(lua_, "start_smart_campus");
     if (lua_isfunction(lua_, -1)) {
         if (lua_pcall(lua_, 0, 0, 0) != 0) {
-            LOG_ERROR("__init__ failed: {}", lua_tostring(lua_, -1));
+            LOG_ERROR("start_smart_campus failed: {}", lua_tostring(lua_, -1));
         }
     }
     lua_pop(lua_, 1);
