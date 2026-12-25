@@ -9,6 +9,7 @@
 #include "gaugewidget.h"
 #include "ledwidget.h"
 #include "levelbarwidget.h"
+#include "realtimecurve.h"
 #include "topologywidget.h"
 
 WidgetsTestPage::WidgetsTestPage(QWidget* parent) : QWidget(parent) {
@@ -49,12 +50,17 @@ WidgetsTestPage::WidgetsTestPage(QWidget* parent) : QWidget(parent) {
     topo->setEdges({{0, 1}, {0, 2}, {1, 3}, {1, 5}, {3, 4}, {2, 4}, {2, 5}});
     root->addWidget(topo, 1);
 
+    // 第三行：实时曲线
+    curve_ = new RealTimeCurve(this);
+    root->addWidget(curve_, 1);
+
     // 动画：仪表盘/水位条动起来，展示动态刷新
     timer_ = new QTimer(this);
     connect(timer_, &QTimer::timeout, this, [this]() {
         t_ += 0.1;
         gauge_->setValue(50 + 50 * sin(t_));
         bar_->setValue(50 + 50 * sin(t_ + 1));
+        curve_->appendPoint(t_, 50 + 50 * sin(t_ * 0.5));
     });
     timer_->start(50);
 }
