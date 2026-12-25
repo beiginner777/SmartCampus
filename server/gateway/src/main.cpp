@@ -1,7 +1,6 @@
 #include "config.h"
 #include "gateway_service.h"
 #include "http_server.h"
-#include "kick_service.h"
 #include "logger.h"
 #include "logic.h"
 #include "main_client.h"
@@ -22,7 +21,6 @@ using common::Config;
 using common::Logger;
 using gateway::GatewayService;
 using gateway::HttpServer;
-using gateway::KickService;
 using gateway::Logic;
 using gateway::MainClient;
 using gateway::TcpServer;
@@ -108,13 +106,11 @@ int main(int argc, char* argv[]) {
         // 3. Logic：逻辑层（鉴权 + AOI + 逻辑线程池，异步处理业务消息）
         Logic logic(server, redis, cfg.jwt, 4, main_client);
 
-        // 4. gRPC 服务端：KickService（异地互踢）+ GatewayService（下行）
-        KickService kick_service(server);
+        // 4. gRPC 服务端：GatewayService（main 下行）
         GatewayService gateway_service(server);
         grpc::ServerBuilder grpc_builder;
         grpc_builder.AddListeningPort("0.0.0.0:" + std::to_string(cfg.gateway_grpc.port),
                                       grpc::InsecureServerCredentials());
-        grpc_builder.RegisterService(&kick_service);
         grpc_builder.RegisterService(&gateway_service);
         std::unique_ptr<grpc::Server> grpc_server(grpc_builder.BuildAndStart());
         if (!grpc_server) {
