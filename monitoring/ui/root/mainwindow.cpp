@@ -9,6 +9,7 @@
 #include <QSplitter>
 
 #include "thememanager.h"
+#include "test/widgetstestpage.h"
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     initUI();
@@ -55,6 +56,7 @@ void MainWindow::initUI() {
     addPanel("告警", nullptr);
     addPanel("轨迹回放", nullptr);
     addPanel("设置", nullptr);
+    addPanel("组件测试",new WidgetsTestPage(this));
 
     nav_->setCurrentRow(0);
 }
