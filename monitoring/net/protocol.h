@@ -15,4 +15,7 @@ constexpr quint16 kLogoutResp = 0x8004;
 constexpr quint16 kKickNotify = 0x8005;     // 服务端推送：已在别处登录/心跳超时
 constexpr quint16 kError = 0x8000;
 
+constexpr quint16 kMonitorSubReq = 0x0008;    // 订阅监控指标（占位，待后端对齐）
+constexpr quint16 kMonitorDataResp = 0x800B;  // 监控指标推送（占位，待后端对齐）
+
 }  // namespace net

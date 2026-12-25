@@ -29,6 +29,7 @@ public:
 
     void connectToServer(const QString& token);  // 连接 + 鉴权（合成一步）
     void disconnectFromServer();                 // 断开（不重连）
+    void subscribeMonitor();                     // 订阅监控指标（MONITOR_SUB_REQ）
 
     State state() const { return state_; }
 
@@ -38,6 +39,7 @@ signals:
     void disconnected();
     void frameReceived(quint16 msgType, const QJsonObject& body);
     void kicked(const QString& reason);
+    void monitorData(const QJsonObject& data);  // 收到监控指标推送
 
 protected:
     void onStarted() override;  // 线程内创建 socket/codec/定时器
@@ -50,6 +52,7 @@ private slots:
     void onReadyRead();
     void onReconnectTimer();
     void sendHeartbeat();
+    void doSubscribeMonitor();
 
 private:
     void setState(State s);

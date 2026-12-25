@@ -27,6 +27,18 @@ void GatewayClient::disconnectFromServer() {
     QMetaObject::invokeMethod(this, "doDisconnect", Qt::QueuedConnection);
 }
 
+void GatewayClient::subscribeMonitor() {
+    QMetaObject::invokeMethod(this, "doSubscribeMonitor", Qt::QueuedConnection);
+}
+
+void GatewayClient::doSubscribeMonitor() {
+    QJsonObject frame;
+    frame.insert(QStringLiteral("msg_type"), int(net::kMonitorSubReq));
+    frame.insert(QStringLiteral("seq"), 0);
+    frame.insert(QStringLiteral("body"), QStringLiteral("{}"));
+    socket_->write(codec_->encode(frame));
+}
+
 void GatewayClient::onStarted() {
     socket_ = new QTcpSocket(this);
     codec_ = new FrameCodecV1(this);
@@ -129,6 +141,9 @@ void GatewayClient::handleFrame(const QJsonObject& frame) {
         }
         break;
     case net::kHeartbeatResp:
+        break;
+    case net::kMonitorDataResp:
+        emit monitorData(body);
         break;
     case net::kKickNotify:
         emit kicked(body.value(QStringLiteral("reason")).toString());
