@@ -7,8 +7,11 @@
 #include <QStackedWidget>
 #include <QWidget>
 #include <QSplitter>
+#include <QCoreApplication>
 
 #include "thememanager.h"
+#include "debugger/protocoldebugger.h"
+#include "pluginmanager.h"
 #include "dashboard/monitordashboard.h"
 #include "test/widgetstestpage.h"
 
@@ -17,11 +20,15 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
     connect(nav_, &QListWidget::currentRowChanged, stack_, &QStackedWidget::setCurrentIndex);
 }
 
+MainWindow::~MainWindow() {
+    delete pluginManager_;
+}
+
 void MainWindow::initUI() {
     ThemeManager::apply(ThemeManager::Theme::Dark);
 
     setWindowTitle("QtMonitor · 监控端");
-    setMinimumSize(600, 400);
+    setMinimumSize(650, 500);
 
     resize(1280, 800);
 
@@ -50,8 +57,11 @@ void MainWindow::initUI() {
 
     setCentralWidget(central);
 
+    pluginManager_ = new PluginManager();
+    pluginManager_->loadPlugins(QCoreApplication::applicationDirPath() + QStringLiteral("/../plugins"));
+
     addPanel("监控大屏", new MonitorDashboard(this));
-    addPanel("协议调试", nullptr);
+    addPanel("协议调试", new ProtocolDebugger(pluginManager_, this));
     addPanel("模拟学生", nullptr);
     addPanel("配置面板", nullptr);
     addPanel("告警", nullptr);

@@ -2,6 +2,8 @@ add_executable(monitoring
     ${PROJECT_SOURCE_DIR}/main.cpp
     root/mainwindow.cpp
     root/mainwindow.h
+    debugger/protocoldebugger.cpp
+    debugger/protocoldebugger.h
     dashboard/monitordashboard.cpp
     dashboard/monitordashboard.h
     test/widgetstestpage.cpp
@@ -16,4 +18,4 @@ target_include_directories(monitoring PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/login
     ${CMAKE_CURRENT_SOURCE_DIR}/test
 )
-target_link_libraries(monitoring PRIVATE Qt5::Widgets protocol logger theme net widgets)
+target_link_libraries(monitoring PRIVATE Qt5::Widgets protocol logger theme net widgets pluginmanager)

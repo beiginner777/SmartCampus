@@ -6,11 +6,11 @@
 #include <QVBoxLayout>
 #include <QtMath>
 
-#include "gaugewidget.h"
-#include "ledwidget.h"
-#include "levelbarwidget.h"
-#include "realtimecurve.h"
-#include "topologywidget.h"
+#include "gaugewidget/gaugewidget.h"
+#include "ledwidget/ledwidget.h"
+#include "levelbarwidget/levelbarwidget.h"
+#include "realtimecurve/realtimecurve.h"
+#include "topologywidget/topologywidget.h"
 
 WidgetsTestPage::WidgetsTestPage(QWidget* parent) : QWidget(parent) {
     auto* root = new QVBoxLayout(this);

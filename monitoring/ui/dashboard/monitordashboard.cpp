@@ -7,10 +7,10 @@
 #include <QVBoxLayout>
 #include <QtMath>
 
-#include "gaugewidget.h"
-#include "ledwidget.h"
-#include "levelbarwidget.h"
-#include "topologywidget.h"
+#include "gaugewidget/gaugewidget.h"
+#include "ledwidget/ledwidget.h"
+#include "levelbarwidget/levelbarwidget.h"
+#include "topologywidget/topologywidget.h"
 
 MonitorDashboard::MonitorDashboard(QWidget* parent) : QWidget(parent) {
     auto* root = new QVBoxLayout(this);
