@@ -18,7 +18,9 @@ local function on_login(params)
     end
 
     local uid = tonumber(u.id)
-    local token = jwt.sign(uid, username, u.nickname)
+    local role_map = {[0] = "student", [1] = "teacher", [2] = "admin"}
+    local role = role_map[tonumber(u.role) or 0] or "student"
+    local token = jwt.sign(uid, username, u.nickname, role)
     log.info("登录成功: " .. username .. " (uid=" .. uid .. ")")
     return 0, json.encode({
         code = 0, token = token, uid = uid, username = username,

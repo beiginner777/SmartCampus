@@ -14,7 +14,7 @@ namespace mainnode {
 
 namespace {
 
-// jwt.sign(uid, username, nickname) -> token
+// jwt.sign(uid, username, nickname, role) -> token
 int lua_jwt_sign(lua_State* L) {
     Context* ctx = get_context(L);
     if (!ctx || !ctx->jwt) {
@@ -24,12 +24,13 @@ int lua_jwt_sign(lua_State* L) {
     uint32_t uid = static_cast<uint32_t>(luaL_checkinteger(L, 1));
     const char* username = luaL_checkstring(L, 2);
     const char* nickname = luaL_optstring(L, 3, "");
-    std::string token = ctx->jwt->sign(uid, username, nickname);
+    const char* role = luaL_optstring(L, 4, "");
+    std::string token = ctx->jwt->sign(uid, username, nickname, role);
     lua_pushstring(L, token.c_str());
     return 1;
 }
 
-// jwt.verify(token) -> ok, payload{uid,username,nickname}
+// jwt.verify(token) -> ok, payload{uid,username,nickname,role}
 int lua_jwt_verify(lua_State* L) {
     Context* ctx = get_context(L);
     if (!ctx || !ctx->jwt) {
@@ -48,6 +49,8 @@ int lua_jwt_verify(lua_State* L) {
         lua_setfield(L, -2, "username");
         lua_pushstring(L, payload.nickname.c_str());
         lua_setfield(L, -2, "nickname");
+        lua_pushstring(L, payload.role.c_str());
+        lua_setfield(L, -2, "role");
         return 2;
     }
     return 1;
