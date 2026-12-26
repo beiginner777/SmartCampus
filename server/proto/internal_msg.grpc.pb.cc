@@ -125,6 +125,67 @@ MainService::Service::~Service() {
 }
 
 
+static const char* AgentService_method_names[] = {
+  "/smartcampus.internal.AgentService/ForwardMessage",
+};
+
+std::unique_ptr< AgentService::Stub> AgentService::NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options) {
+  (void)options;
+  std::unique_ptr< AgentService::Stub> stub(new AgentService::Stub(channel));
+  return stub;
+}
+
+AgentService::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel)
+  : channel_(channel), rpcmethod_ForwardMessage_(AgentService_method_names[0], ::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  {}
+
+::grpc::Status AgentService::Stub::ForwardMessage(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest& request, ::smartcampus::internal::ForwardMessageResponse* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::smartcampus::internal::ForwardMessageRequest, ::smartcampus::internal::ForwardMessageResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_ForwardMessage_, context, request, response);
+}
+
+void AgentService::Stub::experimental_async::ForwardMessage(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest* request, ::smartcampus::internal::ForwardMessageResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::smartcampus::internal::ForwardMessageRequest, ::smartcampus::internal::ForwardMessageResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_ForwardMessage_, context, request, response, std::move(f));
+}
+
+void AgentService::Stub::experimental_async::ForwardMessage(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest* request, ::smartcampus::internal::ForwardMessageResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_ForwardMessage_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::smartcampus::internal::ForwardMessageResponse>* AgentService::Stub::PrepareAsyncForwardMessageRaw(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::smartcampus::internal::ForwardMessageResponse, ::smartcampus::internal::ForwardMessageRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_ForwardMessage_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::smartcampus::internal::ForwardMessageResponse>* AgentService::Stub::AsyncForwardMessageRaw(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncForwardMessageRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+AgentService::Service::Service() {
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      AgentService_method_names[0],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< AgentService::Service, ::smartcampus::internal::ForwardMessageRequest, ::smartcampus::internal::ForwardMessageResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](AgentService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::smartcampus::internal::ForwardMessageRequest* req,
+             ::smartcampus::internal::ForwardMessageResponse* resp) {
+               return service->ForwardMessage(ctx, req, resp);
+             }, this)));
+}
+
+AgentService::Service::~Service() {
+}
+
+::grpc::Status AgentService::Service::ForwardMessage(::grpc::ServerContext* context, const ::smartcampus::internal::ForwardMessageRequest* request, ::smartcampus::internal::ForwardMessageResponse* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+
 static const char* GatewayService_method_names[] = {
   "/smartcampus.internal.GatewayService/SendToClient",
 };

@@ -8,7 +8,7 @@ namespace common {
 
 // ============================ 经纬度 → 网格映射（AOI 九宫格 / 边界粗判 / 找搭子 共用）============================
 // 校园尺度（几公里）下，经纬度网格近似正方形，度制足够且无需投影转换。
-constexpr double kCellSizeDeg = 0.001;  // 约 111m（纬向），对应 ~100m 网格
+constexpr double kCellSizeDeg = 100.0;  // 约 111m（纬向），对应 ~100m 网格
 constexpr double kPi = 3.14159265358979323846;
 
 // 打包：gx << 32 | (uint32_t)gy，支持负坐标、无碰撞

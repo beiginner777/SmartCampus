@@ -1,3 +1,4 @@
+#include "agent_client.h"
 #include "config.h"
 #include "gateway_service.h"
 #include "http_server.h"
@@ -19,6 +20,7 @@
 
 using common::Config;
 using common::Logger;
+using gateway::AgentClient;
 using gateway::GatewayService;
 using gateway::HttpServer;
 using gateway::Logic;
@@ -98,13 +100,18 @@ int main(int argc, char* argv[]) {
             cfg.main_grpc.host + ":" + std::to_string(cfg.main_grpc.port);
         MainClient main_client(main_grpc_addr);
 
-        // 2.1 HttpServer：登录/注册入口（复用 gate 的 io_context，转发 main）
+        // 2.1 AgentClient：转发坐标上报给 agent
+        std::string agent_grpc_addr =
+            cfg.agent_grpc.host + ":" + std::to_string(cfg.agent_grpc.port);
+        AgentClient agent_client(agent_grpc_addr);
+
+        // 2.2 HttpServer：登录/注册入口（复用 gate 的 io_context，转发 main）
         boost::asio::ip::tcp::endpoint http_ep(
             boost::asio::ip::make_address(cfg.auth.host), cfg.auth.port);
         HttpServer http_server(io, http_ep, main_client);
 
-        // 3. Logic：逻辑层（鉴权 + AOI + 逻辑线程池，异步处理业务消息）
-        Logic logic(server, redis, cfg.jwt, 4, main_client);
+        // 3. Logic：逻辑层（鉴权 + 逻辑线程池，异步处理业务消息）
+        Logic logic(server, redis, cfg.jwt, 4, main_client, agent_client);
 
         // 4. gRPC 服务端：GatewayService（main 下行）
         GatewayService gateway_service(server);

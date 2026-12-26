@@ -91,13 +91,18 @@ void Engine::init_lua() {
     if (lua_isfunction(lua_, -1)) {
         if (lua_pcall(lua_, 0, 0, 0) != 0) {
             LOG_ERROR("start_smart_campus failed: {}", lua_tostring(lua_, -1));
+            lua_pop(lua_, 1);  // 失败时栈上残留错误消息，弹掉
         }
+        // 成功时 lua_pcall 已弹出函数，栈平衡
+    } else {
+        lua_pop(lua_, 1);  // 不是函数，弹掉 getglobal 压的值
     }
-    lua_pop(lua_, 1);
 }
 
 void Engine::dispatch(const std::string& conn_id, uint32_t uid, uint32_t seq,
                       uint32_t msg_type, const std::string& body) {
+    std::lock_guard<std::mutex> lock(lua_mutex_);
+    LOG_INFO("收到gate节点的TCP请求：{}", body.c_str());
     if (!lua_) {
         return;
     }
@@ -114,13 +119,20 @@ void Engine::dispatch(const std::string& conn_id, uint32_t uid, uint32_t seq,
     lua_pushlstring(lua_, body.data(), body.size());
     if (lua_pcall(lua_, 5, 0, 0) != 0) {
         LOG_ERROR("engine: dispatch failed: {}", lua_tostring(lua_, -1));
+        lua_pop(lua_, 1);  // 失败时栈上残留错误消息，弹掉
     }
-    lua_pop(lua_, 1);
+    // 成功时 lua_pcall 已弹出函数和参数，栈平衡，无需额外弹
 }
 
 void Engine::handle_http(const std::string& path,
                          const std::map<std::string, std::string>& params,
                          int* code, std::string* body) {
+    std::string json = "";
+    for (auto& [k,v] : params) {
+        json += (k + ":" + v + " ");
+    }
+    LOG_INFO("收到gate节点的HTTP请求：path={}, body={}",path, json);
+    std::lock_guard<std::mutex> lock(lua_mutex_);
     if (!lua_) {
         *code = 5;
         *body = "{\"msg\":\"engine not ready\"}";

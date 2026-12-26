@@ -195,6 +195,7 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_internal_5fmsg_2eproto::offset
   ~0u,  // no _oneof_case_
   ~0u,  // no _weak_field_map_
   PROTOBUF_FIELD_OFFSET(::smartcampus::internal::SendToClientRequest, conn_id_),
+  PROTOBUF_FIELD_OFFSET(::smartcampus::internal::SendToClientRequest, uid_),
   PROTOBUF_FIELD_OFFSET(::smartcampus::internal::SendToClientRequest, msg_type_),
   PROTOBUF_FIELD_OFFSET(::smartcampus::internal::SendToClientRequest, seq_),
   PROTOBUF_FIELD_OFFSET(::smartcampus::internal::SendToClientRequest, body_),
@@ -212,7 +213,7 @@ static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOB
   { 23, -1, sizeof(::smartcampus::internal::ForwardMessageRequest)},
   { 33, -1, sizeof(::smartcampus::internal::ForwardMessageResponse)},
   { 39, -1, sizeof(::smartcampus::internal::SendToClientRequest)},
-  { 48, -1, sizeof(::smartcampus::internal::SendToClientResponse)},
+  { 49, -1, sizeof(::smartcampus::internal::SendToClientResponse)},
 };
 
 static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] = {
@@ -235,18 +236,22 @@ const char descriptor_table_protodef_internal_5fmsg_2eproto[] PROTOBUF_SECTION_V
   "sageRequest\022\017\n\007conn_id\030\001 \001(\t\022\013\n\003uid\030\002 \001("
   "\r\022\013\n\003seq\030\003 \001(\r\022\020\n\010msg_type\030\004 \001(\r\022\014\n\004body"
   "\030\005 \001(\014\"&\n\026ForwardMessageResponse\022\014\n\004code"
-  "\030\001 \001(\005\"S\n\023SendToClientRequest\022\017\n\007conn_id"
-  "\030\001 \001(\t\022\020\n\010msg_type\030\002 \001(\r\022\013\n\003seq\030\003 \001(\r\022\014\n"
-  "\004body\030\004 \001(\014\"$\n\024SendToClientResponse\022\014\n\004c"
-  "ode\030\001 \001(\0052\317\001\n\013MainService\022k\n\016ForwardMess"
-  "age\022+.smartcampus.internal.ForwardMessag"
-  "eRequest\032,.smartcampus.internal.ForwardM"
-  "essageResponse\022S\n\nHandleHttp\022!.smartcamp"
-  "us.internal.HttpRequest\032\".smartcampus.in"
-  "ternal.HttpResponse2w\n\016GatewayService\022e\n"
-  "\014SendToClient\022).smartcampus.internal.Sen"
-  "dToClientRequest\032*.smartcampus.internal."
-  "SendToClientResponseb\006proto3"
+  "\030\001 \001(\005\"`\n\023SendToClientRequest\022\017\n\007conn_id"
+  "\030\001 \001(\t\022\013\n\003uid\030\002 \001(\r\022\020\n\010msg_type\030\003 \001(\r\022\013\n"
+  "\003seq\030\004 \001(\r\022\014\n\004body\030\005 \001(\014\"$\n\024SendToClient"
+  "Response\022\014\n\004code\030\001 \001(\0052\317\001\n\013MainService\022k"
+  "\n\016ForwardMessage\022+.smartcampus.internal."
+  "ForwardMessageRequest\032,.smartcampus.inte"
+  "rnal.ForwardMessageResponse\022S\n\nHandleHtt"
+  "p\022!.smartcampus.internal.HttpRequest\032\".s"
+  "martcampus.internal.HttpResponse2{\n\014Agen"
+  "tService\022k\n\016ForwardMessage\022+.smartcampus"
+  ".internal.ForwardMessageRequest\032,.smartc"
+  "ampus.internal.ForwardMessageResponse2w\n"
+  "\016GatewayService\022e\n\014SendToClient\022).smartc"
+  "ampus.internal.SendToClientRequest\032*.sma"
+  "rtcampus.internal.SendToClientResponseb\006"
+  "proto3"
   ;
 static const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable*const descriptor_table_internal_5fmsg_2eproto_deps[1] = {
 };
@@ -261,7 +266,7 @@ static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_int
 };
 static ::PROTOBUF_NAMESPACE_ID::internal::once_flag descriptor_table_internal_5fmsg_2eproto_once;
 const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_internal_5fmsg_2eproto = {
-  false, false, descriptor_table_protodef_internal_5fmsg_2eproto, "internal_msg.proto", 828,
+  false, false, descriptor_table_protodef_internal_5fmsg_2eproto, "internal_msg.proto", 966,
   &descriptor_table_internal_5fmsg_2eproto_once, descriptor_table_internal_5fmsg_2eproto_sccs, descriptor_table_internal_5fmsg_2eproto_deps, 7, 0,
   schemas, file_default_instances, TableStruct_internal_5fmsg_2eproto::offsets,
   file_level_metadata_internal_5fmsg_2eproto, 7, file_level_enum_descriptors_internal_5fmsg_2eproto, file_level_service_descriptors_internal_5fmsg_2eproto,
@@ -1355,9 +1360,9 @@ SendToClientRequest::SendToClientRequest(const SendToClientRequest& from)
     body_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_body(),
       GetArena());
   }
-  ::memcpy(&msg_type_, &from.msg_type_,
+  ::memcpy(&uid_, &from.uid_,
     static_cast<size_t>(reinterpret_cast<char*>(&seq_) -
-    reinterpret_cast<char*>(&msg_type_)) + sizeof(seq_));
+    reinterpret_cast<char*>(&uid_)) + sizeof(seq_));
   // @@protoc_insertion_point(copy_constructor:smartcampus.internal.SendToClientRequest)
 }
 
@@ -1365,9 +1370,9 @@ void SendToClientRequest::SharedCtor() {
   ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_SendToClientRequest_internal_5fmsg_2eproto.base);
   conn_id_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
   body_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
-  ::memset(&msg_type_, 0, static_cast<size_t>(
+  ::memset(&uid_, 0, static_cast<size_t>(
       reinterpret_cast<char*>(&seq_) -
-      reinterpret_cast<char*>(&msg_type_)) + sizeof(seq_));
+      reinterpret_cast<char*>(&uid_)) + sizeof(seq_));
 }
 
 SendToClientRequest::~SendToClientRequest() {
@@ -1405,9 +1410,9 @@ void SendToClientRequest::Clear() {
 
   conn_id_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
   body_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
-  ::memset(&msg_type_, 0, static_cast<size_t>(
+  ::memset(&uid_, 0, static_cast<size_t>(
       reinterpret_cast<char*>(&seq_) -
-      reinterpret_cast<char*>(&msg_type_)) + sizeof(seq_));
+      reinterpret_cast<char*>(&uid_)) + sizeof(seq_));
   _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
 }
 
@@ -1428,23 +1433,30 @@ const char* SendToClientRequest::_InternalParse(const char* ptr, ::PROTOBUF_NAME
           CHK_(ptr);
         } else goto handle_unusual;
         continue;
-      // uint32 msg_type = 2;
+      // uint32 uid = 2;
       case 2:
         if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 16)) {
+          uid_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // uint32 msg_type = 3;
+      case 3:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 24)) {
           msg_type_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
           CHK_(ptr);
         } else goto handle_unusual;
         continue;
-      // uint32 seq = 3;
-      case 3:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 24)) {
+      // uint32 seq = 4;
+      case 4:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 32)) {
           seq_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
           CHK_(ptr);
         } else goto handle_unusual;
         continue;
-      // bytes body = 4;
-      case 4:
-        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 34)) {
+      // bytes body = 5;
+      case 5:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 42)) {
           auto str = _internal_mutable_body();
           ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
           CHK_(ptr);
@@ -1488,22 +1500,28 @@ failure:
         1, this->_internal_conn_id(), target);
   }
 
-  // uint32 msg_type = 2;
+  // uint32 uid = 2;
+  if (this->uid() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteUInt32ToArray(2, this->_internal_uid(), target);
+  }
+
+  // uint32 msg_type = 3;
   if (this->msg_type() != 0) {
     target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteUInt32ToArray(2, this->_internal_msg_type(), target);
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteUInt32ToArray(3, this->_internal_msg_type(), target);
   }
 
-  // uint32 seq = 3;
+  // uint32 seq = 4;
   if (this->seq() != 0) {
     target = stream->EnsureSpace(target);
-    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteUInt32ToArray(3, this->_internal_seq(), target);
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteUInt32ToArray(4, this->_internal_seq(), target);
   }
 
-  // bytes body = 4;
+  // bytes body = 5;
   if (this->body().size() > 0) {
     target = stream->WriteBytesMaybeAliased(
-        4, this->_internal_body(), target);
+        5, this->_internal_body(), target);
   }
 
   if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
@@ -1529,21 +1547,28 @@ size_t SendToClientRequest::ByteSizeLong() const {
         this->_internal_conn_id());
   }
 
-  // bytes body = 4;
+  // bytes body = 5;
   if (this->body().size() > 0) {
     total_size += 1 +
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::BytesSize(
         this->_internal_body());
   }
 
-  // uint32 msg_type = 2;
+  // uint32 uid = 2;
+  if (this->uid() != 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::UInt32Size(
+        this->_internal_uid());
+  }
+
+  // uint32 msg_type = 3;
   if (this->msg_type() != 0) {
     total_size += 1 +
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::UInt32Size(
         this->_internal_msg_type());
   }
 
-  // uint32 seq = 3;
+  // uint32 seq = 4;
   if (this->seq() != 0) {
     total_size += 1 +
       ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::UInt32Size(
@@ -1587,6 +1612,9 @@ void SendToClientRequest::MergeFrom(const SendToClientRequest& from) {
   if (from.body().size() > 0) {
     _internal_set_body(from._internal_body());
   }
+  if (from.uid() != 0) {
+    _internal_set_uid(from._internal_uid());
+  }
   if (from.msg_type() != 0) {
     _internal_set_msg_type(from._internal_msg_type());
   }
@@ -1621,9 +1649,9 @@ void SendToClientRequest::InternalSwap(SendToClientRequest* other) {
   ::PROTOBUF_NAMESPACE_ID::internal::memswap<
       PROTOBUF_FIELD_OFFSET(SendToClientRequest, seq_)
       + sizeof(SendToClientRequest::seq_)
-      - PROTOBUF_FIELD_OFFSET(SendToClientRequest, msg_type_)>(
-          reinterpret_cast<char*>(&msg_type_),
-          reinterpret_cast<char*>(&other->msg_type_));
+      - PROTOBUF_FIELD_OFFSET(SendToClientRequest, uid_)>(
+          reinterpret_cast<char*>(&uid_),
+          reinterpret_cast<char*>(&other->uid_));
 }
 
 ::PROTOBUF_NAMESPACE_ID::Metadata SendToClientRequest::GetMetadata() const {

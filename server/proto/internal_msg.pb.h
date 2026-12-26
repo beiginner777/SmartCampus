@@ -900,9 +900,10 @@ class SendToClientRequest PROTOBUF_FINAL :
 
   enum : int {
     kConnIdFieldNumber = 1,
-    kBodyFieldNumber = 4,
-    kMsgTypeFieldNumber = 2,
-    kSeqFieldNumber = 3,
+    kBodyFieldNumber = 5,
+    kUidFieldNumber = 2,
+    kMsgTypeFieldNumber = 3,
+    kSeqFieldNumber = 4,
   };
   // string conn_id = 1;
   void clear_conn_id();
@@ -920,7 +921,7 @@ class SendToClientRequest PROTOBUF_FINAL :
   std::string* _internal_mutable_conn_id();
   public:
 
-  // bytes body = 4;
+  // bytes body = 5;
   void clear_body();
   const std::string& body() const;
   void set_body(const std::string& value);
@@ -936,7 +937,16 @@ class SendToClientRequest PROTOBUF_FINAL :
   std::string* _internal_mutable_body();
   public:
 
-  // uint32 msg_type = 2;
+  // uint32 uid = 2;
+  void clear_uid();
+  ::PROTOBUF_NAMESPACE_ID::uint32 uid() const;
+  void set_uid(::PROTOBUF_NAMESPACE_ID::uint32 value);
+  private:
+  ::PROTOBUF_NAMESPACE_ID::uint32 _internal_uid() const;
+  void _internal_set_uid(::PROTOBUF_NAMESPACE_ID::uint32 value);
+  public:
+
+  // uint32 msg_type = 3;
   void clear_msg_type();
   ::PROTOBUF_NAMESPACE_ID::uint32 msg_type() const;
   void set_msg_type(::PROTOBUF_NAMESPACE_ID::uint32 value);
@@ -945,7 +955,7 @@ class SendToClientRequest PROTOBUF_FINAL :
   void _internal_set_msg_type(::PROTOBUF_NAMESPACE_ID::uint32 value);
   public:
 
-  // uint32 seq = 3;
+  // uint32 seq = 4;
   void clear_seq();
   ::PROTOBUF_NAMESPACE_ID::uint32 seq() const;
   void set_seq(::PROTOBUF_NAMESPACE_ID::uint32 value);
@@ -963,6 +973,7 @@ class SendToClientRequest PROTOBUF_FINAL :
   typedef void DestructorSkippable_;
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr conn_id_;
   ::PROTOBUF_NAMESPACE_ID::internal::ArenaStringPtr body_;
+  ::PROTOBUF_NAMESPACE_ID::uint32 uid_;
   ::PROTOBUF_NAMESPACE_ID::uint32 msg_type_;
   ::PROTOBUF_NAMESPACE_ID::uint32 seq_;
   mutable ::PROTOBUF_NAMESPACE_ID::internal::CachedSize _cached_size_;
@@ -1573,7 +1584,27 @@ inline void SendToClientRequest::set_allocated_conn_id(std::string* conn_id) {
   // @@protoc_insertion_point(field_set_allocated:smartcampus.internal.SendToClientRequest.conn_id)
 }
 
-// uint32 msg_type = 2;
+// uint32 uid = 2;
+inline void SendToClientRequest::clear_uid() {
+  uid_ = 0u;
+}
+inline ::PROTOBUF_NAMESPACE_ID::uint32 SendToClientRequest::_internal_uid() const {
+  return uid_;
+}
+inline ::PROTOBUF_NAMESPACE_ID::uint32 SendToClientRequest::uid() const {
+  // @@protoc_insertion_point(field_get:smartcampus.internal.SendToClientRequest.uid)
+  return _internal_uid();
+}
+inline void SendToClientRequest::_internal_set_uid(::PROTOBUF_NAMESPACE_ID::uint32 value) {
+  
+  uid_ = value;
+}
+inline void SendToClientRequest::set_uid(::PROTOBUF_NAMESPACE_ID::uint32 value) {
+  _internal_set_uid(value);
+  // @@protoc_insertion_point(field_set:smartcampus.internal.SendToClientRequest.uid)
+}
+
+// uint32 msg_type = 3;
 inline void SendToClientRequest::clear_msg_type() {
   msg_type_ = 0u;
 }
@@ -1593,7 +1624,7 @@ inline void SendToClientRequest::set_msg_type(::PROTOBUF_NAMESPACE_ID::uint32 va
   // @@protoc_insertion_point(field_set:smartcampus.internal.SendToClientRequest.msg_type)
 }
 
-// uint32 seq = 3;
+// uint32 seq = 4;
 inline void SendToClientRequest::clear_seq() {
   seq_ = 0u;
 }
@@ -1613,7 +1644,7 @@ inline void SendToClientRequest::set_seq(::PROTOBUF_NAMESPACE_ID::uint32 value) 
   // @@protoc_insertion_point(field_set:smartcampus.internal.SendToClientRequest.seq)
 }
 
-// bytes body = 4;
+// bytes body = 5;
 inline void SendToClientRequest::clear_body() {
   body_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
 }

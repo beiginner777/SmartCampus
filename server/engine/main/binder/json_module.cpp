@@ -16,6 +16,10 @@ namespace {
 
 // Lua value → Json::Value（递归）
 Json::Value lua_to_json(lua_State* L, int idx) {
+    // 转绝对索引：递归中 push/pop 会让负索引（-1）失效
+    if (idx < 0 && idx > LUA_REGISTRYINDEX) {
+        idx = lua_gettop(L) + idx + 1;
+    }
     switch (lua_type(L, idx)) {
     case LUA_TSTRING:
         return Json::Value(lua_tostring(L, idx));
@@ -37,7 +41,10 @@ Json::Value lua_to_json(lua_State* L, int idx) {
                 is_object = true;
             }
             lua_pop(L, 1);
-            if (is_object) break;
+            if (is_object) {
+                lua_pop(L, 1);  // 弹掉残留 key，恢复栈平衡
+                break;
+            }
         }
         if (is_object) {
             Json::Value obj(Json::objectValue);

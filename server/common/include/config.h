@@ -35,6 +35,12 @@ struct MainGrpcCfg {
     uint16_t port = 9002;
 };
 
+// agent 节点 gRPC 配置（gate 据此连接 agent；agent 监听地址固定 0.0.0.0）
+struct AgentGrpcCfg {
+    std::string host = "127.0.0.1";
+    uint16_t port = 9003;
+};
+
 // PostgreSQL 配置
 struct PostgresCfg {
     std::string host = "127.0.0.1";
@@ -73,6 +79,7 @@ struct Config {
     AuthCfg auth;
     GatewayGrpcCfg gateway_grpc;
     MainGrpcCfg main_grpc;
+    AgentGrpcCfg agent_grpc;
 
     // 从 JSON 文本解析 (供加载与单元测试复用), 失败抛 std::runtime_error
     static Config from_json(const std::string& text);

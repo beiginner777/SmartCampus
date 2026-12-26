@@ -267,6 +267,79 @@ long long RedisPool::eval(const std::string& script, const std::vector<std::stri
     return result;
 }
 
+bool RedisPool::sadd(const std::string& key, const std::string& member) {
+    auto conn = acquire();
+    redisContext* ctx = conn.get();
+    if (!ctx) {
+        return false;
+    }
+    redisReply* reply = static_cast<redisReply*>(
+        redisCommand(ctx, "SADD %s %s", key.c_str(), member.c_str()));
+    bool ok = (reply != nullptr && reply->type != REDIS_REPLY_ERROR);
+    if (reply) {
+        freeReplyObject(reply);
+    }
+    if (ok) {
+        conn.touch();
+        up_ = true;
+    } else {
+        conn.mark_bad();
+        up_ = false;
+    }
+    return ok;
+}
+
+bool RedisPool::srem(const std::string& key, const std::string& member) {
+    auto conn = acquire();
+    redisContext* ctx = conn.get();
+    if (!ctx) {
+        return false;
+    }
+    redisReply* reply = static_cast<redisReply*>(
+        redisCommand(ctx, "SREM %s %s", key.c_str(), member.c_str()));
+    bool ok = (reply != nullptr && reply->type != REDIS_REPLY_ERROR);
+    if (reply) {
+        freeReplyObject(reply);
+    }
+    if (ok) {
+        conn.touch();
+        up_ = true;
+    } else {
+        conn.mark_bad();
+        up_ = false;
+    }
+    return ok;
+}
+
+std::vector<std::string> RedisPool::smembers(const std::string& key) {
+    auto conn = acquire();
+    redisContext* ctx = conn.get();
+    if (!ctx) {
+        return {};
+    }
+    redisReply* reply = static_cast<redisReply*>(redisCommand(ctx, "SMEMBERS %s", key.c_str()));
+    std::vector<std::string> result;
+    bool ok = (reply != nullptr && reply->type != REDIS_REPLY_ERROR);
+    if (reply && reply->type == REDIS_REPLY_ARRAY) {
+        for (size_t i = 0; i < reply->elements; ++i) {
+            if (reply->element[i]->type == REDIS_REPLY_STRING) {
+                result.push_back(std::string(reply->element[i]->str, reply->element[i]->len));
+            }
+        }
+    }
+    if (reply) {
+        freeReplyObject(reply);
+    }
+    if (ok) {
+        conn.touch();
+        up_ = true;
+    } else {
+        conn.mark_bad();
+        up_ = false;
+    }
+    return result;
+}
+
 void RedisPool::subscribe(const std::string& channel,
                           std::function<void(const std::string&)> on_message) {
     // 订阅需要独立连接（SUBSCRIBE 后进入订阅模式，不能再发普通命令），

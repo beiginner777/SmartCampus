@@ -79,6 +79,11 @@ public:
     long long eval(const std::string& script, const std::vector<std::string>& keys,
                    const std::vector<std::string>& args);
 
+    // Set 操作（AOI 九宫格索引：cell:{key} → uid 集合）
+    bool sadd(const std::string& key, const std::string& member);
+    bool srem(const std::string& key, const std::string& member);
+    std::vector<std::string> smembers(const std::string& key);
+
     bool is_available() const { return up_.load(); }
 
 private:

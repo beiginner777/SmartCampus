@@ -33,6 +33,11 @@ void MainClient::forward(const std::string& conn_id, uint32_t uid, uint32_t seq,
 void MainClient::handle_http(const std::string& path,
                              const std::map<std::string, std::string>& params,
                              int* code, std::string* body) {
+    std::string json = "";
+    for (auto& [k,v] : params) {
+        json += (k + ":" + v + " ");
+    }
+    LOG_INFO("转发HTTP消息给main节点：path={}, body={}",path, json);
     smartcampus::internal::HttpRequest req;
     req.set_path(path);
     for (const auto& kv : params) {

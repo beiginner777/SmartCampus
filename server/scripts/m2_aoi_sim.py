@@ -10,7 +10,7 @@
 用法：
   python scripts/m2_aoi_sim.py [center_lat] [center_lng] [n_bots] [gw_host] [gw_port] [auth_port]
 
-默认：center=(23.126369, 113.339764)、n_bots=20、网关 127.0.0.1:9000、Auth 8080
+默认：center=(23.126369, 113.339764)、n_bots=5、网关 127.0.0.1:9000、Auth 8080
 （把 center 改成真机实际所在坐标，或真机定位到 center 附近，二者在同一片 300m 邻域即可）
 
 验收步骤：
@@ -36,7 +36,7 @@ if hasattr(sys.stdout, "reconfigure"):
 CENTER_LAT = float(sys.argv[1]) if len(sys.argv) > 1 else 23.126486
 CENTER_LNG = float(sys.argv[2]) if len(sys.argv) > 2 else 113.340148
 MAX_RADIUS = 80  # bot 活动半径（米），限制在真机所在格子附近（允许一点误差）
-N_BOTS = int(sys.argv[3]) if len(sys.argv) > 3 else 20
+N_BOTS = int(sys.argv[3]) if len(sys.argv) > 3 else 5
 GW_HOST = sys.argv[4] if len(sys.argv) > 4 else "127.0.0.1"
 GW_PORT = int(sys.argv[5]) if len(sys.argv) > 5 else 9000
 AUTH_PORT = int(sys.argv[6]) if len(sys.argv) > 6 else 8080

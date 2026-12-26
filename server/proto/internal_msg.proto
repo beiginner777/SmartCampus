@@ -48,17 +48,25 @@ message ForwardMessageResponse {
 }
 
 // ---------------------------------------------------------------------------
-// 下行：Main 请求 Gate 向客户端下发消息
+// 上行：Gate 转发客户端消息给 Agent（坐标上报等软状态业务）
+// ---------------------------------------------------------------------------
+service AgentService {
+  rpc ForwardMessage(ForwardMessageRequest) returns (ForwardMessageResponse);
+}
+
+// ---------------------------------------------------------------------------
+// 下行：Main / Agent 请求 Gate 向客户端下发消息
 // ---------------------------------------------------------------------------
 service GatewayService {
   rpc SendToClient(SendToClientRequest) returns (SendToClientResponse);
 }
 
 message SendToClientRequest {
-  string conn_id = 1;   // 目标连接
-  uint32 msg_type = 2;  // 下行消息类型
-  uint32 seq = 3;       // 响应 seq（对应客户端请求；主动推送则为 0）
-  bytes  body = 4;      // 下行 JSON body
+  string conn_id = 1;   // 目标连接（单播，精确到连接）
+  uint32 uid = 2;       // 目标用户（广播，gate 按 uid 找连接）
+  uint32 msg_type = 3;  // 下行消息类型
+  uint32 seq = 4;       // 响应 seq（对应客户端请求；主动推送则为 0）
+  bytes  body = 5;      // 下行 JSON body
 }
 
 message SendToClientResponse {

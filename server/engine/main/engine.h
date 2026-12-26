@@ -3,6 +3,7 @@
 #include <cstdint>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <string>
 
 #include "context.h"
@@ -41,6 +42,7 @@ private:
     Context ctx_;
     lua_State* lua_ = nullptr;
     std::unique_ptr<grpc::Server> server_;
+    std::mutex lua_mutex_;  // Lua VM 非线程安全，串行化 dispatch / handle_http
 };
 
 }  // namespace mainnode

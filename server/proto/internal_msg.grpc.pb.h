@@ -510,7 +510,268 @@ class MainService final {
 };
 
 // ---------------------------------------------------------------------------
-// 下行：Main 请求 Gate 向客户端下发消息
+// 上行：Gate 转发客户端消息给 Agent（坐标上报等软状态业务）
+// ---------------------------------------------------------------------------
+class AgentService final {
+ public:
+  static constexpr char const* service_full_name() {
+    return "smartcampus.internal.AgentService";
+  }
+  class StubInterface {
+   public:
+    virtual ~StubInterface() {}
+    virtual ::grpc::Status ForwardMessage(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest& request, ::smartcampus::internal::ForwardMessageResponse* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::smartcampus::internal::ForwardMessageResponse>> AsyncForwardMessage(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::smartcampus::internal::ForwardMessageResponse>>(AsyncForwardMessageRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::smartcampus::internal::ForwardMessageResponse>> PrepareAsyncForwardMessage(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::smartcampus::internal::ForwardMessageResponse>>(PrepareAsyncForwardMessageRaw(context, request, cq));
+    }
+    class experimental_async_interface {
+     public:
+      virtual ~experimental_async_interface() {}
+      virtual void ForwardMessage(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest* request, ::smartcampus::internal::ForwardMessageResponse* response, std::function<void(::grpc::Status)>) = 0;
+      #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+      virtual void ForwardMessage(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest* request, ::smartcampus::internal::ForwardMessageResponse* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      #else
+      virtual void ForwardMessage(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest* request, ::smartcampus::internal::ForwardMessageResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) = 0;
+      #endif
+    };
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+    typedef class experimental_async_interface async_interface;
+    #endif
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+    async_interface* async() { return experimental_async(); }
+    #endif
+    virtual class experimental_async_interface* experimental_async() { return nullptr; }
+  private:
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::smartcampus::internal::ForwardMessageResponse>* AsyncForwardMessageRaw(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::smartcampus::internal::ForwardMessageResponse>* PrepareAsyncForwardMessageRaw(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest& request, ::grpc::CompletionQueue* cq) = 0;
+  };
+  class Stub final : public StubInterface {
+   public:
+    Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel);
+    ::grpc::Status ForwardMessage(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest& request, ::smartcampus::internal::ForwardMessageResponse* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::smartcampus::internal::ForwardMessageResponse>> AsyncForwardMessage(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::smartcampus::internal::ForwardMessageResponse>>(AsyncForwardMessageRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::smartcampus::internal::ForwardMessageResponse>> PrepareAsyncForwardMessage(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::smartcampus::internal::ForwardMessageResponse>>(PrepareAsyncForwardMessageRaw(context, request, cq));
+    }
+    class experimental_async final :
+      public StubInterface::experimental_async_interface {
+     public:
+      void ForwardMessage(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest* request, ::smartcampus::internal::ForwardMessageResponse* response, std::function<void(::grpc::Status)>) override;
+      #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+      void ForwardMessage(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest* request, ::smartcampus::internal::ForwardMessageResponse* response, ::grpc::ClientUnaryReactor* reactor) override;
+      #else
+      void ForwardMessage(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest* request, ::smartcampus::internal::ForwardMessageResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) override;
+      #endif
+     private:
+      friend class Stub;
+      explicit experimental_async(Stub* stub): stub_(stub) { }
+      Stub* stub() { return stub_; }
+      Stub* stub_;
+    };
+    class experimental_async_interface* experimental_async() override { return &async_stub_; }
+
+   private:
+    std::shared_ptr< ::grpc::ChannelInterface> channel_;
+    class experimental_async async_stub_{this};
+    ::grpc::ClientAsyncResponseReader< ::smartcampus::internal::ForwardMessageResponse>* AsyncForwardMessageRaw(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::smartcampus::internal::ForwardMessageResponse>* PrepareAsyncForwardMessageRaw(::grpc::ClientContext* context, const ::smartcampus::internal::ForwardMessageRequest& request, ::grpc::CompletionQueue* cq) override;
+    const ::grpc::internal::RpcMethod rpcmethod_ForwardMessage_;
+  };
+  static std::unique_ptr<Stub> NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options = ::grpc::StubOptions());
+
+  class Service : public ::grpc::Service {
+   public:
+    Service();
+    virtual ~Service();
+    virtual ::grpc::Status ForwardMessage(::grpc::ServerContext* context, const ::smartcampus::internal::ForwardMessageRequest* request, ::smartcampus::internal::ForwardMessageResponse* response);
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_ForwardMessage : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_ForwardMessage() {
+      ::grpc::Service::MarkMethodAsync(0);
+    }
+    ~WithAsyncMethod_ForwardMessage() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ForwardMessage(::grpc::ServerContext* /*context*/, const ::smartcampus::internal::ForwardMessageRequest* /*request*/, ::smartcampus::internal::ForwardMessageResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestForwardMessage(::grpc::ServerContext* context, ::smartcampus::internal::ForwardMessageRequest* request, ::grpc::ServerAsyncResponseWriter< ::smartcampus::internal::ForwardMessageResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(0, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  typedef WithAsyncMethod_ForwardMessage<Service > AsyncService;
+  template <class BaseClass>
+  class ExperimentalWithCallbackMethod_ForwardMessage : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    ExperimentalWithCallbackMethod_ForwardMessage() {
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+      ::grpc::Service::
+    #else
+      ::grpc::Service::experimental().
+    #endif
+        MarkMethodCallback(0,
+          new ::grpc::internal::CallbackUnaryHandler< ::smartcampus::internal::ForwardMessageRequest, ::smartcampus::internal::ForwardMessageResponse>(
+            [this](
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+                   ::grpc::CallbackServerContext*
+    #else
+                   ::grpc::experimental::CallbackServerContext*
+    #endif
+                     context, const ::smartcampus::internal::ForwardMessageRequest* request, ::smartcampus::internal::ForwardMessageResponse* response) { return this->ForwardMessage(context, request, response); }));}
+    void SetMessageAllocatorFor_ForwardMessage(
+        ::grpc::experimental::MessageAllocator< ::smartcampus::internal::ForwardMessageRequest, ::smartcampus::internal::ForwardMessageResponse>* allocator) {
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(0);
+    #else
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::experimental().GetHandler(0);
+    #endif
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::smartcampus::internal::ForwardMessageRequest, ::smartcampus::internal::ForwardMessageResponse>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~ExperimentalWithCallbackMethod_ForwardMessage() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ForwardMessage(::grpc::ServerContext* /*context*/, const ::smartcampus::internal::ForwardMessageRequest* /*request*/, ::smartcampus::internal::ForwardMessageResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+    virtual ::grpc::ServerUnaryReactor* ForwardMessage(
+      ::grpc::CallbackServerContext* /*context*/, const ::smartcampus::internal::ForwardMessageRequest* /*request*/, ::smartcampus::internal::ForwardMessageResponse* /*response*/)
+    #else
+    virtual ::grpc::experimental::ServerUnaryReactor* ForwardMessage(
+      ::grpc::experimental::CallbackServerContext* /*context*/, const ::smartcampus::internal::ForwardMessageRequest* /*request*/, ::smartcampus::internal::ForwardMessageResponse* /*response*/)
+    #endif
+      { return nullptr; }
+  };
+  #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+  typedef ExperimentalWithCallbackMethod_ForwardMessage<Service > CallbackService;
+  #endif
+
+  typedef ExperimentalWithCallbackMethod_ForwardMessage<Service > ExperimentalCallbackService;
+  template <class BaseClass>
+  class WithGenericMethod_ForwardMessage : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_ForwardMessage() {
+      ::grpc::Service::MarkMethodGeneric(0);
+    }
+    ~WithGenericMethod_ForwardMessage() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ForwardMessage(::grpc::ServerContext* /*context*/, const ::smartcampus::internal::ForwardMessageRequest* /*request*/, ::smartcampus::internal::ForwardMessageResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_ForwardMessage : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_ForwardMessage() {
+      ::grpc::Service::MarkMethodRaw(0);
+    }
+    ~WithRawMethod_ForwardMessage() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ForwardMessage(::grpc::ServerContext* /*context*/, const ::smartcampus::internal::ForwardMessageRequest* /*request*/, ::smartcampus::internal::ForwardMessageResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestForwardMessage(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(0, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class ExperimentalWithRawCallbackMethod_ForwardMessage : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    ExperimentalWithRawCallbackMethod_ForwardMessage() {
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+      ::grpc::Service::
+    #else
+      ::grpc::Service::experimental().
+    #endif
+        MarkMethodRawCallback(0,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+                   ::grpc::CallbackServerContext*
+    #else
+                   ::grpc::experimental::CallbackServerContext*
+    #endif
+                     context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->ForwardMessage(context, request, response); }));
+    }
+    ~ExperimentalWithRawCallbackMethod_ForwardMessage() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status ForwardMessage(::grpc::ServerContext* /*context*/, const ::smartcampus::internal::ForwardMessageRequest* /*request*/, ::smartcampus::internal::ForwardMessageResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+    virtual ::grpc::ServerUnaryReactor* ForwardMessage(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)
+    #else
+    virtual ::grpc::experimental::ServerUnaryReactor* ForwardMessage(
+      ::grpc::experimental::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)
+    #endif
+      { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_ForwardMessage : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_ForwardMessage() {
+      ::grpc::Service::MarkMethodStreamed(0,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::smartcampus::internal::ForwardMessageRequest, ::smartcampus::internal::ForwardMessageResponse>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::smartcampus::internal::ForwardMessageRequest, ::smartcampus::internal::ForwardMessageResponse>* streamer) {
+                       return this->StreamedForwardMessage(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_ForwardMessage() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status ForwardMessage(::grpc::ServerContext* /*context*/, const ::smartcampus::internal::ForwardMessageRequest* /*request*/, ::smartcampus::internal::ForwardMessageResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedForwardMessage(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::smartcampus::internal::ForwardMessageRequest,::smartcampus::internal::ForwardMessageResponse>* server_unary_streamer) = 0;
+  };
+  typedef WithStreamedUnaryMethod_ForwardMessage<Service > StreamedUnaryService;
+  typedef Service SplitStreamedService;
+  typedef WithStreamedUnaryMethod_ForwardMessage<Service > StreamedService;
+};
+
+// ---------------------------------------------------------------------------
+// 下行：Main / Agent 请求 Gate 向客户端下发消息
 // ---------------------------------------------------------------------------
 class GatewayService final {
  public:

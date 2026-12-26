@@ -1,6 +1,6 @@
 #pragma once
 
-#include "aoi_service.h"
+#include "agent_client.h"
 #include "auth_service.h"
 #include "config.h"
 #include "main_client.h"
@@ -24,20 +24,20 @@ public:
     using SessionPtr = std::shared_ptr<Session>;
 
     Logic(TcpServer& tcp, common::RedisPool& redis, common::JwtCfg jwt_cfg, int worker_count,
-          MainClient& main);
+          MainClient& main, AgentClient& agent);
     ~Logic();
 
     // IO 线程调用：把消息投递到某个 LogicWorker 的队列（按 session 哈希，同一连接串行）
     void post_message(SessionPtr session, common::Packet pkt);
-    // LogicWorker 调用：按 msg_type 分发到对应 service / 转发 main
+    // LogicWorker 调用：按 msg_type 分发到对应 service / 转发 main / agent
     void dispatch(SessionPtr session, common::Packet pkt);
-    // 连接断开时清理 AOI（由 IO 线程调用）
+    // 连接断开时通知 agent 下线（由 IO 线程调用）
     void handle_disconnect(SessionPtr session, const std::string& reason);
 
 private:
     AuthService auth_;
-    AoiService aoi_;
     MainClient& main_;
+    AgentClient& agent_;
     std::vector<std::unique_ptr<LogicWorker>> workers_;
 };
 

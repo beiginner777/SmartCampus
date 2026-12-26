@@ -135,6 +135,15 @@ Config Config::from_json(const std::string& text) {
         }
     });
 
+    parse_object(root, "agent_grpc", [&](const Json::Value& o) {
+        if (o.isMember("host")) {
+            cfg.agent_grpc.host = o["host"].asString();
+        }
+        if (o.isMember("port")) {
+            cfg.agent_grpc.port = static_cast<uint16_t>(o["port"].asUInt());
+        }
+    });
+
     return cfg;
 }
 
