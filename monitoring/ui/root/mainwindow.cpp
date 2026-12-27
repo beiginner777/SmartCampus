@@ -1,27 +1,42 @@
 // mainwindow.cpp
 
 #include "mainwindow.h"
+#include <QCoreApplication>
+#include <QDebug>
+#include <QFont>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QListWidget>
+#include <QSplitter>
 #include <QStackedWidget>
 #include <QWidget>
-#include <QSplitter>
-#include <QCoreApplication>
 
 #include "thememanager.h"
 #include "debugger/protocoldebugger.h"
 #include "pluginmanager.h"
 #include "dashboard/monitordashboard.h"
 #include "test/widgetstestpage.h"
+#include "alarm/alarmcenter.h"
+#include "alarmtypes.h"
+#include "sqlrepository.h"
+#include "storageworker.h"
 
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent) {
+    storage_ = new StorageWorker(QStringLiteral("monitoring.db"));
+    repo_ = new SqlRepository(storage_);
+    pluginManager_ = new PluginManager();
+
     initUI();
-    connect(nav_, &QListWidget::currentRowChanged, stack_, &QStackedWidget::setCurrentIndex);
+
+    connect(storage_, &StorageWorker::initialized, this, &MainWindow::onStorageInitialized);
+    storage_->start();
+
+    pluginManager_->loadPlugins(QCoreApplication::applicationDirPath() + QStringLiteral("/../plugins"));
 }
 
 MainWindow::~MainWindow() {
     delete pluginManager_;
+    delete storage_;  // 也会删除子对象 repo_
 }
 
 void MainWindow::initUI() {
@@ -29,7 +44,6 @@ void MainWindow::initUI() {
 
     setWindowTitle("QtMonitor · 监控端");
     setMinimumSize(650, 500);
-
     resize(1280, 800);
 
     // 设置布局
@@ -57,19 +71,44 @@ void MainWindow::initUI() {
 
     setCentralWidget(central);
 
-    pluginManager_ = new PluginManager();
-    pluginManager_->loadPlugins(QCoreApplication::applicationDirPath() + QStringLiteral("/../plugins"));
+    connect(nav_, &QListWidget::currentRowChanged, stack_, &QStackedWidget::setCurrentIndex);
 
     addPanel("监控大屏", new MonitorDashboard(this));
     addPanel("协议调试", new ProtocolDebugger(pluginManager_, this));
     addPanel("模拟学生", nullptr);
     addPanel("配置面板", nullptr);
-    addPanel("告警", nullptr);
+
+    alarmCenter_ = new AlarmCenter(repo_, this);
+    addPanel("告警", alarmCenter_);
+
     addPanel("轨迹回放", nullptr);
     addPanel("设置", nullptr);
-    addPanel("组件测试",new WidgetsTestPage(this));
+    addPanel("组件测试", new WidgetsTestPage(this));
 
     nav_->setCurrentRow(0);
+
+    connect(pluginManager_, &PluginManager::pluginLoadFailed, this, &MainWindow::onPluginLoadFailed);
+}
+
+void MainWindow::onStorageInitialized(bool ok, const QString& error) {
+    if (!ok) {
+        qWarning() << "存储初始化失败:" << error;
+        return;
+    }
+    repo_->createSchema();
+    repo_->flush();
+    if (alarmCenter_) {
+        alarmCenter_->reload();
+    }
+}
+
+void MainWindow::onPluginLoadFailed(const QString& fileName, const QString& error) {
+    if (!alarmCenter_) {
+        return;
+    }
+    alarmCenter_->reportAlarm(QStringLiteral("plugin"), fileName, 0,
+                              AlarmLevel::Critical,
+                              QStringLiteral("插件加载失败: %1").arg(error));
 }
 
 void MainWindow::addPanel(const QString& name, QWidget* w) {

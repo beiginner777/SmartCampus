@@ -8,7 +8,7 @@
 #include "FrameCodecV1.h"
 #include "IProtocolCodec.h"
 
-PluginManager::PluginManager() {
+PluginManager::PluginManager(QObject* parent) : QObject(parent) {
     builtin_ = new FrameCodecV1();
 }
 
@@ -46,7 +46,10 @@ void PluginManager::loadPlugins(const QString& dir) {
         // 加载插件，返回插件实例
         QObject* instance = loader->instance();
         if (!instance) {
-            qWarning() << "插件加载失败:" << fileName << loader->errorString();
+            const QString err = loader->errorString();
+            qWarning() << "插件加载失败:" << fileName << err;
+            loadErrors_.append(fileName + QStringLiteral(": ") + err);
+            emit pluginLoadFailed(fileName, err);
             delete loader;
             continue;  // 隔离：单个插件失败不影响其它插件和内置
         }
@@ -54,6 +57,8 @@ void PluginManager::loadPlugins(const QString& dir) {
         auto* codec = qobject_cast<IProtocolCodec*>(instance);
         if (!codec) {
             qWarning() << "非 IProtocolCodec 插件，跳过:" << fileName;
+            loadErrors_.append(fileName + QStringLiteral(": 非 IProtocolCodec 插件"));
+            emit pluginLoadFailed(fileName, QStringLiteral("非 IProtocolCodec 插件"));
             loader->unload();
             delete loader;
             continue;
@@ -80,4 +85,8 @@ IProtocolCodec* PluginManager::codecByName(const QString& name) const {
         }
     }
     return nullptr;
+}
+
+QStringList PluginManager::loadErrors() const {
+    return loadErrors_;
 }

@@ -10,6 +10,10 @@ add_executable(monitoring
     test/widgetstestpage.h
     login/logindialog.cpp
     login/logindialog.h
+    alarm/alarmtablemodel.cpp
+    alarm/alarmtablemodel.h
+    alarm/alarmcenter.cpp
+    alarm/alarmcenter.h
     ${PROJECT_SOURCE_DIR}/theme/theme.qrc
 )
 
@@ -17,5 +21,6 @@ target_include_directories(monitoring PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/root
     ${CMAKE_CURRENT_SOURCE_DIR}/login
     ${CMAKE_CURRENT_SOURCE_DIR}/test
+    ${CMAKE_CURRENT_SOURCE_DIR}/alarm
 )
-target_link_libraries(monitoring PRIVATE Qt5::Widgets protocol logger theme net widgets pluginmanager)
+target_link_libraries(monitoring PRIVATE Qt5::Widgets protocol logger theme net widgets pluginmanager storage util)

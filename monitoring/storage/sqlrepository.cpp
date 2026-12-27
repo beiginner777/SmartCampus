@@ -23,6 +23,19 @@ void SqlRepository::createSchema() {
         "  version TEXT NOT NULL,"
         "  data TEXT NOT NULL,"
         "  ts INTEGER NOT NULL)"));
+    storage_->submit(QStringLiteral(
+        "CREATE TABLE IF NOT EXISTS alarm("
+        "  id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        "  source TEXT NOT NULL,"
+        "  subject TEXT NOT NULL DEFAULT '',"
+        "  code INTEGER NOT NULL,"
+        "  level INTEGER NOT NULL,"
+        "  message TEXT NOT NULL,"
+        "  count INTEGER NOT NULL DEFAULT 1,"
+        "  status INTEGER NOT NULL DEFAULT 0,"
+        "  first_ts INTEGER NOT NULL,"
+        "  last_ts INTEGER NOT NULL,"
+        "  UNIQUE(source, subject, code))"));
 }
 
 void SqlRepository::flush() {
@@ -48,10 +61,43 @@ void SqlRepository::queryProtocolLogs(int limit) {
     pending_.insert(id, QueryType::ProtocolLogs);
 }
 
+void SqlRepository::upsertAlarm(const QString& source, const QString& subject, quint32 code,
+                                int level, const QString& message, int count, int status,
+                                qint64 firstTs, qint64 lastTs) {
+    storage_->submit(QStringLiteral(
+        "INSERT INTO alarm(source, subject, code, level, message, count, status, first_ts, last_ts) "
+        "VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?) "
+        "ON CONFLICT(source, subject, code) DO UPDATE SET "
+        "  level=excluded.level, message=excluded.message, count=excluded.count, "
+        "  status=excluded.status, last_ts=excluded.last_ts"),
+        {source, subject, code, level, message, count, status, firstTs, lastTs});
+}
+
+void SqlRepository::updateAlarmStatus(const QString& source, const QString& subject, quint32 code,
+                                      int status) {
+    storage_->submit(QStringLiteral("UPDATE alarm SET status=? WHERE source=? AND subject=? AND code=?"),
+                     {status, source, subject, code});
+}
+
+void SqlRepository::removeAlarm(const QString& source, const QString& subject, quint32 code) {
+    storage_->submit(QStringLiteral("DELETE FROM alarm WHERE source=? AND subject=? AND code=?"),
+                     {source, subject, code});
+}
+
+void SqlRepository::queryAlarms() {
+    const qint64 id = storage_->query(QStringLiteral(
+        "SELECT id, source, subject, code, level, message, count, status, first_ts, last_ts "
+        "FROM alarm ORDER BY last_ts DESC"));
+    pending_.insert(id, QueryType::Alarms);
+}
+
 void SqlRepository::onQueryResult(qint64 requestId, const QVariantList& rows) {
     switch (pending_.take(requestId)) {
     case QueryType::ProtocolLogs:
         emit protocolLogsLoaded(rows);
+        break;
+    case QueryType::Alarms:
+        emit alarmsLoaded(rows);
         break;
     }
 }

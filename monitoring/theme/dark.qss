@@ -90,7 +90,6 @@ QHeaderView::section {
     border-bottom: 1px solid #3c3c3c;
     padding: 4px 8px;
 }
-
 /* 分组框 */
 QGroupBox {
     border: 1px solid #3c3c3c;
