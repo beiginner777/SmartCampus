@@ -1031,6 +1031,269 @@ class GatewayService final {
   typedef WithStreamedUnaryMethod_SendToClient<Service > StreamedService;
 };
 
+// ---------------------------------------------------------------------------
+// 服务间 RPC：业务节点互相调用（Main <-> Worker / Agent / Resource）
+//   - 统一 NodeService.Call，method 名区分具体逻辑，payload 用 JSON 透传（同信封模式）
+//   - 每个业务节点都注册 NodeService：既当客户端（发请求）也当服务端（收请求）
+// ---------------------------------------------------------------------------
+class NodeService final {
+ public:
+  static constexpr char const* service_full_name() {
+    return "smartcampus.internal.NodeService";
+  }
+  class StubInterface {
+   public:
+    virtual ~StubInterface() {}
+    virtual ::grpc::Status Call(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest& request, ::smartcampus::internal::RpcResponse* response) = 0;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::smartcampus::internal::RpcResponse>> AsyncCall(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::smartcampus::internal::RpcResponse>>(AsyncCallRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::smartcampus::internal::RpcResponse>> PrepareAsyncCall(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReaderInterface< ::smartcampus::internal::RpcResponse>>(PrepareAsyncCallRaw(context, request, cq));
+    }
+    class experimental_async_interface {
+     public:
+      virtual ~experimental_async_interface() {}
+      virtual void Call(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest* request, ::smartcampus::internal::RpcResponse* response, std::function<void(::grpc::Status)>) = 0;
+      #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+      virtual void Call(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest* request, ::smartcampus::internal::RpcResponse* response, ::grpc::ClientUnaryReactor* reactor) = 0;
+      #else
+      virtual void Call(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest* request, ::smartcampus::internal::RpcResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) = 0;
+      #endif
+    };
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+    typedef class experimental_async_interface async_interface;
+    #endif
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+    async_interface* async() { return experimental_async(); }
+    #endif
+    virtual class experimental_async_interface* experimental_async() { return nullptr; }
+  private:
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::smartcampus::internal::RpcResponse>* AsyncCallRaw(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest& request, ::grpc::CompletionQueue* cq) = 0;
+    virtual ::grpc::ClientAsyncResponseReaderInterface< ::smartcampus::internal::RpcResponse>* PrepareAsyncCallRaw(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest& request, ::grpc::CompletionQueue* cq) = 0;
+  };
+  class Stub final : public StubInterface {
+   public:
+    Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel);
+    ::grpc::Status Call(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest& request, ::smartcampus::internal::RpcResponse* response) override;
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::smartcampus::internal::RpcResponse>> AsyncCall(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::smartcampus::internal::RpcResponse>>(AsyncCallRaw(context, request, cq));
+    }
+    std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::smartcampus::internal::RpcResponse>> PrepareAsyncCall(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest& request, ::grpc::CompletionQueue* cq) {
+      return std::unique_ptr< ::grpc::ClientAsyncResponseReader< ::smartcampus::internal::RpcResponse>>(PrepareAsyncCallRaw(context, request, cq));
+    }
+    class experimental_async final :
+      public StubInterface::experimental_async_interface {
+     public:
+      void Call(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest* request, ::smartcampus::internal::RpcResponse* response, std::function<void(::grpc::Status)>) override;
+      #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+      void Call(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest* request, ::smartcampus::internal::RpcResponse* response, ::grpc::ClientUnaryReactor* reactor) override;
+      #else
+      void Call(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest* request, ::smartcampus::internal::RpcResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) override;
+      #endif
+     private:
+      friend class Stub;
+      explicit experimental_async(Stub* stub): stub_(stub) { }
+      Stub* stub() { return stub_; }
+      Stub* stub_;
+    };
+    class experimental_async_interface* experimental_async() override { return &async_stub_; }
+
+   private:
+    std::shared_ptr< ::grpc::ChannelInterface> channel_;
+    class experimental_async async_stub_{this};
+    ::grpc::ClientAsyncResponseReader< ::smartcampus::internal::RpcResponse>* AsyncCallRaw(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest& request, ::grpc::CompletionQueue* cq) override;
+    ::grpc::ClientAsyncResponseReader< ::smartcampus::internal::RpcResponse>* PrepareAsyncCallRaw(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest& request, ::grpc::CompletionQueue* cq) override;
+    const ::grpc::internal::RpcMethod rpcmethod_Call_;
+  };
+  static std::unique_ptr<Stub> NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options = ::grpc::StubOptions());
+
+  class Service : public ::grpc::Service {
+   public:
+    Service();
+    virtual ~Service();
+    virtual ::grpc::Status Call(::grpc::ServerContext* context, const ::smartcampus::internal::RpcRequest* request, ::smartcampus::internal::RpcResponse* response);
+  };
+  template <class BaseClass>
+  class WithAsyncMethod_Call : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithAsyncMethod_Call() {
+      ::grpc::Service::MarkMethodAsync(0);
+    }
+    ~WithAsyncMethod_Call() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status Call(::grpc::ServerContext* /*context*/, const ::smartcampus::internal::RpcRequest* /*request*/, ::smartcampus::internal::RpcResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestCall(::grpc::ServerContext* context, ::smartcampus::internal::RpcRequest* request, ::grpc::ServerAsyncResponseWriter< ::smartcampus::internal::RpcResponse>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(0, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  typedef WithAsyncMethod_Call<Service > AsyncService;
+  template <class BaseClass>
+  class ExperimentalWithCallbackMethod_Call : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    ExperimentalWithCallbackMethod_Call() {
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+      ::grpc::Service::
+    #else
+      ::grpc::Service::experimental().
+    #endif
+        MarkMethodCallback(0,
+          new ::grpc::internal::CallbackUnaryHandler< ::smartcampus::internal::RpcRequest, ::smartcampus::internal::RpcResponse>(
+            [this](
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+                   ::grpc::CallbackServerContext*
+    #else
+                   ::grpc::experimental::CallbackServerContext*
+    #endif
+                     context, const ::smartcampus::internal::RpcRequest* request, ::smartcampus::internal::RpcResponse* response) { return this->Call(context, request, response); }));}
+    void SetMessageAllocatorFor_Call(
+        ::grpc::experimental::MessageAllocator< ::smartcampus::internal::RpcRequest, ::smartcampus::internal::RpcResponse>* allocator) {
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::GetHandler(0);
+    #else
+      ::grpc::internal::MethodHandler* const handler = ::grpc::Service::experimental().GetHandler(0);
+    #endif
+      static_cast<::grpc::internal::CallbackUnaryHandler< ::smartcampus::internal::RpcRequest, ::smartcampus::internal::RpcResponse>*>(handler)
+              ->SetMessageAllocator(allocator);
+    }
+    ~ExperimentalWithCallbackMethod_Call() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status Call(::grpc::ServerContext* /*context*/, const ::smartcampus::internal::RpcRequest* /*request*/, ::smartcampus::internal::RpcResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+    virtual ::grpc::ServerUnaryReactor* Call(
+      ::grpc::CallbackServerContext* /*context*/, const ::smartcampus::internal::RpcRequest* /*request*/, ::smartcampus::internal::RpcResponse* /*response*/)
+    #else
+    virtual ::grpc::experimental::ServerUnaryReactor* Call(
+      ::grpc::experimental::CallbackServerContext* /*context*/, const ::smartcampus::internal::RpcRequest* /*request*/, ::smartcampus::internal::RpcResponse* /*response*/)
+    #endif
+      { return nullptr; }
+  };
+  #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+  typedef ExperimentalWithCallbackMethod_Call<Service > CallbackService;
+  #endif
+
+  typedef ExperimentalWithCallbackMethod_Call<Service > ExperimentalCallbackService;
+  template <class BaseClass>
+  class WithGenericMethod_Call : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithGenericMethod_Call() {
+      ::grpc::Service::MarkMethodGeneric(0);
+    }
+    ~WithGenericMethod_Call() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status Call(::grpc::ServerContext* /*context*/, const ::smartcampus::internal::RpcRequest* /*request*/, ::smartcampus::internal::RpcResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+  };
+  template <class BaseClass>
+  class WithRawMethod_Call : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithRawMethod_Call() {
+      ::grpc::Service::MarkMethodRaw(0);
+    }
+    ~WithRawMethod_Call() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status Call(::grpc::ServerContext* /*context*/, const ::smartcampus::internal::RpcRequest* /*request*/, ::smartcampus::internal::RpcResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    void RequestCall(::grpc::ServerContext* context, ::grpc::ByteBuffer* request, ::grpc::ServerAsyncResponseWriter< ::grpc::ByteBuffer>* response, ::grpc::CompletionQueue* new_call_cq, ::grpc::ServerCompletionQueue* notification_cq, void *tag) {
+      ::grpc::Service::RequestAsyncUnary(0, context, request, response, new_call_cq, notification_cq, tag);
+    }
+  };
+  template <class BaseClass>
+  class ExperimentalWithRawCallbackMethod_Call : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    ExperimentalWithRawCallbackMethod_Call() {
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+      ::grpc::Service::
+    #else
+      ::grpc::Service::experimental().
+    #endif
+        MarkMethodRawCallback(0,
+          new ::grpc::internal::CallbackUnaryHandler< ::grpc::ByteBuffer, ::grpc::ByteBuffer>(
+            [this](
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+                   ::grpc::CallbackServerContext*
+    #else
+                   ::grpc::experimental::CallbackServerContext*
+    #endif
+                     context, const ::grpc::ByteBuffer* request, ::grpc::ByteBuffer* response) { return this->Call(context, request, response); }));
+    }
+    ~ExperimentalWithRawCallbackMethod_Call() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable synchronous version of this method
+    ::grpc::Status Call(::grpc::ServerContext* /*context*/, const ::smartcampus::internal::RpcRequest* /*request*/, ::smartcampus::internal::RpcResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    #ifdef GRPC_CALLBACK_API_NONEXPERIMENTAL
+    virtual ::grpc::ServerUnaryReactor* Call(
+      ::grpc::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)
+    #else
+    virtual ::grpc::experimental::ServerUnaryReactor* Call(
+      ::grpc::experimental::CallbackServerContext* /*context*/, const ::grpc::ByteBuffer* /*request*/, ::grpc::ByteBuffer* /*response*/)
+    #endif
+      { return nullptr; }
+  };
+  template <class BaseClass>
+  class WithStreamedUnaryMethod_Call : public BaseClass {
+   private:
+    void BaseClassMustBeDerivedFromService(const Service* /*service*/) {}
+   public:
+    WithStreamedUnaryMethod_Call() {
+      ::grpc::Service::MarkMethodStreamed(0,
+        new ::grpc::internal::StreamedUnaryHandler<
+          ::smartcampus::internal::RpcRequest, ::smartcampus::internal::RpcResponse>(
+            [this](::grpc::ServerContext* context,
+                   ::grpc::ServerUnaryStreamer<
+                     ::smartcampus::internal::RpcRequest, ::smartcampus::internal::RpcResponse>* streamer) {
+                       return this->StreamedCall(context,
+                         streamer);
+                  }));
+    }
+    ~WithStreamedUnaryMethod_Call() override {
+      BaseClassMustBeDerivedFromService(this);
+    }
+    // disable regular version of this method
+    ::grpc::Status Call(::grpc::ServerContext* /*context*/, const ::smartcampus::internal::RpcRequest* /*request*/, ::smartcampus::internal::RpcResponse* /*response*/) override {
+      abort();
+      return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+    }
+    // replace default version of method with streamed unary
+    virtual ::grpc::Status StreamedCall(::grpc::ServerContext* context, ::grpc::ServerUnaryStreamer< ::smartcampus::internal::RpcRequest,::smartcampus::internal::RpcResponse>* server_unary_streamer) = 0;
+  };
+  typedef WithStreamedUnaryMethod_Call<Service > StreamedUnaryService;
+  typedef Service SplitStreamedService;
+  typedef WithStreamedUnaryMethod_Call<Service > StreamedService;
+};
+
 }  // namespace internal
 }  // namespace smartcampus
 

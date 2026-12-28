@@ -45,6 +45,14 @@ class SendToClientResponseDefaultTypeInternal {
  public:
   ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<SendToClientResponse> _instance;
 } _SendToClientResponse_default_instance_;
+class RpcRequestDefaultTypeInternal {
+ public:
+  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<RpcRequest> _instance;
+} _RpcRequest_default_instance_;
+class RpcResponseDefaultTypeInternal {
+ public:
+  ::PROTOBUF_NAMESPACE_ID::internal::ExplicitlyConstructed<RpcResponse> _instance;
+} _RpcResponse_default_instance_;
 }  // namespace internal
 }  // namespace smartcampus
 static void InitDefaultsscc_info_ForwardMessageRequest_internal_5fmsg_2eproto() {
@@ -117,6 +125,34 @@ static void InitDefaultsscc_info_HttpResponse_internal_5fmsg_2eproto() {
 ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_HttpResponse_internal_5fmsg_2eproto =
     {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_HttpResponse_internal_5fmsg_2eproto}, {}};
 
+static void InitDefaultsscc_info_RpcRequest_internal_5fmsg_2eproto() {
+  GOOGLE_PROTOBUF_VERIFY_VERSION;
+
+  {
+    void* ptr = &::smartcampus::internal::_RpcRequest_default_instance_;
+    new (ptr) ::smartcampus::internal::RpcRequest();
+    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
+  }
+  ::smartcampus::internal::RpcRequest::InitAsDefaultInstance();
+}
+
+::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_RpcRequest_internal_5fmsg_2eproto =
+    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_RpcRequest_internal_5fmsg_2eproto}, {}};
+
+static void InitDefaultsscc_info_RpcResponse_internal_5fmsg_2eproto() {
+  GOOGLE_PROTOBUF_VERIFY_VERSION;
+
+  {
+    void* ptr = &::smartcampus::internal::_RpcResponse_default_instance_;
+    new (ptr) ::smartcampus::internal::RpcResponse();
+    ::PROTOBUF_NAMESPACE_ID::internal::OnShutdownDestroyMessage(ptr);
+  }
+  ::smartcampus::internal::RpcResponse::InitAsDefaultInstance();
+}
+
+::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_RpcResponse_internal_5fmsg_2eproto =
+    {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_RpcResponse_internal_5fmsg_2eproto}, {}};
+
 static void InitDefaultsscc_info_SendToClientRequest_internal_5fmsg_2eproto() {
   GOOGLE_PROTOBUF_VERIFY_VERSION;
 
@@ -145,7 +181,7 @@ static void InitDefaultsscc_info_SendToClientResponse_internal_5fmsg_2eproto() {
 ::PROTOBUF_NAMESPACE_ID::internal::SCCInfo<0> scc_info_SendToClientResponse_internal_5fmsg_2eproto =
     {{ATOMIC_VAR_INIT(::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase::kUninitialized), 0, 0, InitDefaultsscc_info_SendToClientResponse_internal_5fmsg_2eproto}, {}};
 
-static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_internal_5fmsg_2eproto[7];
+static ::PROTOBUF_NAMESPACE_ID::Metadata file_level_metadata_internal_5fmsg_2eproto[9];
 static constexpr ::PROTOBUF_NAMESPACE_ID::EnumDescriptor const** file_level_enum_descriptors_internal_5fmsg_2eproto = nullptr;
 static constexpr ::PROTOBUF_NAMESPACE_ID::ServiceDescriptor const** file_level_service_descriptors_internal_5fmsg_2eproto = nullptr;
 
@@ -205,6 +241,21 @@ const ::PROTOBUF_NAMESPACE_ID::uint32 TableStruct_internal_5fmsg_2eproto::offset
   ~0u,  // no _oneof_case_
   ~0u,  // no _weak_field_map_
   PROTOBUF_FIELD_OFFSET(::smartcampus::internal::SendToClientResponse, code_),
+  ~0u,  // no _has_bits_
+  PROTOBUF_FIELD_OFFSET(::smartcampus::internal::RpcRequest, _internal_metadata_),
+  ~0u,  // no _extensions_
+  ~0u,  // no _oneof_case_
+  ~0u,  // no _weak_field_map_
+  PROTOBUF_FIELD_OFFSET(::smartcampus::internal::RpcRequest, method_),
+  PROTOBUF_FIELD_OFFSET(::smartcampus::internal::RpcRequest, request_id_),
+  PROTOBUF_FIELD_OFFSET(::smartcampus::internal::RpcRequest, payload_),
+  ~0u,  // no _has_bits_
+  PROTOBUF_FIELD_OFFSET(::smartcampus::internal::RpcResponse, _internal_metadata_),
+  ~0u,  // no _extensions_
+  ~0u,  // no _oneof_case_
+  ~0u,  // no _weak_field_map_
+  PROTOBUF_FIELD_OFFSET(::smartcampus::internal::RpcResponse, request_id_),
+  PROTOBUF_FIELD_OFFSET(::smartcampus::internal::RpcResponse, payload_),
 };
 static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) = {
   { 0, 7, sizeof(::smartcampus::internal::HttpRequest_ParamsEntry_DoNotUse)},
@@ -214,6 +265,8 @@ static const ::PROTOBUF_NAMESPACE_ID::internal::MigrationSchema schemas[] PROTOB
   { 33, -1, sizeof(::smartcampus::internal::ForwardMessageResponse)},
   { 39, -1, sizeof(::smartcampus::internal::SendToClientRequest)},
   { 49, -1, sizeof(::smartcampus::internal::SendToClientResponse)},
+  { 55, -1, sizeof(::smartcampus::internal::RpcRequest)},
+  { 63, -1, sizeof(::smartcampus::internal::RpcResponse)},
 };
 
 static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] = {
@@ -224,6 +277,8 @@ static ::PROTOBUF_NAMESPACE_ID::Message const * const file_default_instances[] =
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::smartcampus::internal::_ForwardMessageResponse_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::smartcampus::internal::_SendToClientRequest_default_instance_),
   reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::smartcampus::internal::_SendToClientResponse_default_instance_),
+  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::smartcampus::internal::_RpcRequest_default_instance_),
+  reinterpret_cast<const ::PROTOBUF_NAMESPACE_ID::Message*>(&::smartcampus::internal::_RpcResponse_default_instance_),
 };
 
 const char descriptor_table_protodef_internal_5fmsg_2eproto[] PROTOBUF_SECTION_VARIABLE(protodesc_cold) =
@@ -239,37 +294,44 @@ const char descriptor_table_protodef_internal_5fmsg_2eproto[] PROTOBUF_SECTION_V
   "\030\001 \001(\005\"`\n\023SendToClientRequest\022\017\n\007conn_id"
   "\030\001 \001(\t\022\013\n\003uid\030\002 \001(\r\022\020\n\010msg_type\030\003 \001(\r\022\013\n"
   "\003seq\030\004 \001(\r\022\014\n\004body\030\005 \001(\014\"$\n\024SendToClient"
-  "Response\022\014\n\004code\030\001 \001(\0052\317\001\n\013MainService\022k"
-  "\n\016ForwardMessage\022+.smartcampus.internal."
-  "ForwardMessageRequest\032,.smartcampus.inte"
-  "rnal.ForwardMessageResponse\022S\n\nHandleHtt"
-  "p\022!.smartcampus.internal.HttpRequest\032\".s"
-  "martcampus.internal.HttpResponse2{\n\014Agen"
-  "tService\022k\n\016ForwardMessage\022+.smartcampus"
-  ".internal.ForwardMessageRequest\032,.smartc"
-  "ampus.internal.ForwardMessageResponse2w\n"
-  "\016GatewayService\022e\n\014SendToClient\022).smartc"
-  "ampus.internal.SendToClientRequest\032*.sma"
-  "rtcampus.internal.SendToClientResponseb\006"
-  "proto3"
+  "Response\022\014\n\004code\030\001 \001(\005\"A\n\nRpcRequest\022\016\n\006"
+  "method\030\001 \001(\t\022\022\n\nrequest_id\030\002 \001(\r\022\017\n\007payl"
+  "oad\030\003 \001(\014\"2\n\013RpcResponse\022\022\n\nrequest_id\030\001"
+  " \001(\r\022\017\n\007payload\030\002 \001(\0142\317\001\n\013MainService\022k\n"
+  "\016ForwardMessage\022+.smartcampus.internal.F"
+  "orwardMessageRequest\032,.smartcampus.inter"
+  "nal.ForwardMessageResponse\022S\n\nHandleHttp"
+  "\022!.smartcampus.internal.HttpRequest\032\".sm"
+  "artcampus.internal.HttpResponse2{\n\014Agent"
+  "Service\022k\n\016ForwardMessage\022+.smartcampus."
+  "internal.ForwardMessageRequest\032,.smartca"
+  "mpus.internal.ForwardMessageResponse2w\n\016"
+  "GatewayService\022e\n\014SendToClient\022).smartca"
+  "mpus.internal.SendToClientRequest\032*.smar"
+  "tcampus.internal.SendToClientResponse2Z\n"
+  "\013NodeService\022K\n\004Call\022 .smartcampus.inter"
+  "nal.RpcRequest\032!.smartcampus.internal.Rp"
+  "cResponseb\006proto3"
   ;
 static const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable*const descriptor_table_internal_5fmsg_2eproto_deps[1] = {
 };
-static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_internal_5fmsg_2eproto_sccs[7] = {
+static ::PROTOBUF_NAMESPACE_ID::internal::SCCInfoBase*const descriptor_table_internal_5fmsg_2eproto_sccs[9] = {
   &scc_info_ForwardMessageRequest_internal_5fmsg_2eproto.base,
   &scc_info_ForwardMessageResponse_internal_5fmsg_2eproto.base,
   &scc_info_HttpRequest_internal_5fmsg_2eproto.base,
   &scc_info_HttpRequest_ParamsEntry_DoNotUse_internal_5fmsg_2eproto.base,
   &scc_info_HttpResponse_internal_5fmsg_2eproto.base,
+  &scc_info_RpcRequest_internal_5fmsg_2eproto.base,
+  &scc_info_RpcResponse_internal_5fmsg_2eproto.base,
   &scc_info_SendToClientRequest_internal_5fmsg_2eproto.base,
   &scc_info_SendToClientResponse_internal_5fmsg_2eproto.base,
 };
 static ::PROTOBUF_NAMESPACE_ID::internal::once_flag descriptor_table_internal_5fmsg_2eproto_once;
 const ::PROTOBUF_NAMESPACE_ID::internal::DescriptorTable descriptor_table_internal_5fmsg_2eproto = {
-  false, false, descriptor_table_protodef_internal_5fmsg_2eproto, "internal_msg.proto", 966,
-  &descriptor_table_internal_5fmsg_2eproto_once, descriptor_table_internal_5fmsg_2eproto_sccs, descriptor_table_internal_5fmsg_2eproto_deps, 7, 0,
+  false, false, descriptor_table_protodef_internal_5fmsg_2eproto, "internal_msg.proto", 1177,
+  &descriptor_table_internal_5fmsg_2eproto_once, descriptor_table_internal_5fmsg_2eproto_sccs, descriptor_table_internal_5fmsg_2eproto_deps, 9, 0,
   schemas, file_default_instances, TableStruct_internal_5fmsg_2eproto::offsets,
-  file_level_metadata_internal_5fmsg_2eproto, 7, file_level_enum_descriptors_internal_5fmsg_2eproto, file_level_service_descriptors_internal_5fmsg_2eproto,
+  file_level_metadata_internal_5fmsg_2eproto, 9, file_level_enum_descriptors_internal_5fmsg_2eproto, file_level_service_descriptors_internal_5fmsg_2eproto,
 };
 
 // Force running AddDescriptors() at dynamic initialization time.
@@ -1856,6 +1918,506 @@ void SendToClientResponse::InternalSwap(SendToClientResponse* other) {
 }
 
 
+// ===================================================================
+
+void RpcRequest::InitAsDefaultInstance() {
+}
+class RpcRequest::_Internal {
+ public:
+};
+
+RpcRequest::RpcRequest(::PROTOBUF_NAMESPACE_ID::Arena* arena)
+  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
+  SharedCtor();
+  RegisterArenaDtor(arena);
+  // @@protoc_insertion_point(arena_constructor:smartcampus.internal.RpcRequest)
+}
+RpcRequest::RpcRequest(const RpcRequest& from)
+  : ::PROTOBUF_NAMESPACE_ID::Message() {
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  method_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_method().empty()) {
+    method_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_method(),
+      GetArena());
+  }
+  payload_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_payload().empty()) {
+    payload_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_payload(),
+      GetArena());
+  }
+  request_id_ = from.request_id_;
+  // @@protoc_insertion_point(copy_constructor:smartcampus.internal.RpcRequest)
+}
+
+void RpcRequest::SharedCtor() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_RpcRequest_internal_5fmsg_2eproto.base);
+  method_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  payload_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  request_id_ = 0u;
+}
+
+RpcRequest::~RpcRequest() {
+  // @@protoc_insertion_point(destructor:smartcampus.internal.RpcRequest)
+  SharedDtor();
+  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+void RpcRequest::SharedDtor() {
+  GOOGLE_DCHECK(GetArena() == nullptr);
+  method_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  payload_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+}
+
+void RpcRequest::ArenaDtor(void* object) {
+  RpcRequest* _this = reinterpret_cast< RpcRequest* >(object);
+  (void)_this;
+}
+void RpcRequest::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
+}
+void RpcRequest::SetCachedSize(int size) const {
+  _cached_size_.Set(size);
+}
+const RpcRequest& RpcRequest::default_instance() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_RpcRequest_internal_5fmsg_2eproto.base);
+  return *internal_default_instance();
+}
+
+
+void RpcRequest::Clear() {
+// @@protoc_insertion_point(message_clear_start:smartcampus.internal.RpcRequest)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  method_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  payload_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  request_id_ = 0u;
+  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+const char* RpcRequest::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
+#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
+  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
+  while (!ctx->Done(&ptr)) {
+    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
+    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
+    CHK_(ptr);
+    switch (tag >> 3) {
+      // string method = 1;
+      case 1:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 10)) {
+          auto str = _internal_mutable_method();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(::PROTOBUF_NAMESPACE_ID::internal::VerifyUTF8(str, "smartcampus.internal.RpcRequest.method"));
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // uint32 request_id = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 16)) {
+          request_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // bytes payload = 3;
+      case 3:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 26)) {
+          auto str = _internal_mutable_payload();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      default: {
+      handle_unusual:
+        if ((tag & 7) == 4 || tag == 0) {
+          ctx->SetLastTag(tag);
+          goto success;
+        }
+        ptr = UnknownFieldParse(tag,
+            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
+            ptr, ctx);
+        CHK_(ptr != nullptr);
+        continue;
+      }
+    }  // switch
+  }  // while
+success:
+  return ptr;
+failure:
+  ptr = nullptr;
+  goto success;
+#undef CHK_
+}
+
+::PROTOBUF_NAMESPACE_ID::uint8* RpcRequest::_InternalSerialize(
+    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+  // @@protoc_insertion_point(serialize_to_array_start:smartcampus.internal.RpcRequest)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  // string method = 1;
+  if (this->method().size() > 0) {
+    ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::VerifyUtf8String(
+      this->_internal_method().data(), static_cast<int>(this->_internal_method().length()),
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::SERIALIZE,
+      "smartcampus.internal.RpcRequest.method");
+    target = stream->WriteStringMaybeAliased(
+        1, this->_internal_method(), target);
+  }
+
+  // uint32 request_id = 2;
+  if (this->request_id() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteUInt32ToArray(2, this->_internal_request_id(), target);
+  }
+
+  // bytes payload = 3;
+  if (this->payload().size() > 0) {
+    target = stream->WriteBytesMaybeAliased(
+        3, this->_internal_payload(), target);
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
+        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:smartcampus.internal.RpcRequest)
+  return target;
+}
+
+size_t RpcRequest::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:smartcampus.internal.RpcRequest)
+  size_t total_size = 0;
+
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  // string method = 1;
+  if (this->method().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::StringSize(
+        this->_internal_method());
+  }
+
+  // bytes payload = 3;
+  if (this->payload().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::BytesSize(
+        this->_internal_payload());
+  }
+
+  // uint32 request_id = 2;
+  if (this->request_id() != 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::UInt32Size(
+        this->_internal_request_id());
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
+        _internal_metadata_, total_size, &_cached_size_);
+  }
+  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
+  SetCachedSize(cached_size);
+  return total_size;
+}
+
+void RpcRequest::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_merge_from_start:smartcampus.internal.RpcRequest)
+  GOOGLE_DCHECK_NE(&from, this);
+  const RpcRequest* source =
+      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<RpcRequest>(
+          &from);
+  if (source == nullptr) {
+  // @@protoc_insertion_point(generalized_merge_from_cast_fail:smartcampus.internal.RpcRequest)
+    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
+  } else {
+  // @@protoc_insertion_point(generalized_merge_from_cast_success:smartcampus.internal.RpcRequest)
+    MergeFrom(*source);
+  }
+}
+
+void RpcRequest::MergeFrom(const RpcRequest& from) {
+// @@protoc_insertion_point(class_specific_merge_from_start:smartcampus.internal.RpcRequest)
+  GOOGLE_DCHECK_NE(&from, this);
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (from.method().size() > 0) {
+    _internal_set_method(from._internal_method());
+  }
+  if (from.payload().size() > 0) {
+    _internal_set_payload(from._internal_payload());
+  }
+  if (from.request_id() != 0) {
+    _internal_set_request_id(from._internal_request_id());
+  }
+}
+
+void RpcRequest::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_copy_from_start:smartcampus.internal.RpcRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+void RpcRequest::CopyFrom(const RpcRequest& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:smartcampus.internal.RpcRequest)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+bool RpcRequest::IsInitialized() const {
+  return true;
+}
+
+void RpcRequest::InternalSwap(RpcRequest* other) {
+  using std::swap;
+  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
+  method_.Swap(&other->method_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  payload_.Swap(&other->payload_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  swap(request_id_, other->request_id_);
+}
+
+::PROTOBUF_NAMESPACE_ID::Metadata RpcRequest::GetMetadata() const {
+  return GetMetadataStatic();
+}
+
+
+// ===================================================================
+
+void RpcResponse::InitAsDefaultInstance() {
+}
+class RpcResponse::_Internal {
+ public:
+};
+
+RpcResponse::RpcResponse(::PROTOBUF_NAMESPACE_ID::Arena* arena)
+  : ::PROTOBUF_NAMESPACE_ID::Message(arena) {
+  SharedCtor();
+  RegisterArenaDtor(arena);
+  // @@protoc_insertion_point(arena_constructor:smartcampus.internal.RpcResponse)
+}
+RpcResponse::RpcResponse(const RpcResponse& from)
+  : ::PROTOBUF_NAMESPACE_ID::Message() {
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  payload_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  if (!from._internal_payload().empty()) {
+    payload_.Set(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), from._internal_payload(),
+      GetArena());
+  }
+  request_id_ = from.request_id_;
+  // @@protoc_insertion_point(copy_constructor:smartcampus.internal.RpcResponse)
+}
+
+void RpcResponse::SharedCtor() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&scc_info_RpcResponse_internal_5fmsg_2eproto.base);
+  payload_.UnsafeSetDefault(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+  request_id_ = 0u;
+}
+
+RpcResponse::~RpcResponse() {
+  // @@protoc_insertion_point(destructor:smartcampus.internal.RpcResponse)
+  SharedDtor();
+  _internal_metadata_.Delete<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+void RpcResponse::SharedDtor() {
+  GOOGLE_DCHECK(GetArena() == nullptr);
+  payload_.DestroyNoArena(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited());
+}
+
+void RpcResponse::ArenaDtor(void* object) {
+  RpcResponse* _this = reinterpret_cast< RpcResponse* >(object);
+  (void)_this;
+}
+void RpcResponse::RegisterArenaDtor(::PROTOBUF_NAMESPACE_ID::Arena*) {
+}
+void RpcResponse::SetCachedSize(int size) const {
+  _cached_size_.Set(size);
+}
+const RpcResponse& RpcResponse::default_instance() {
+  ::PROTOBUF_NAMESPACE_ID::internal::InitSCC(&::scc_info_RpcResponse_internal_5fmsg_2eproto.base);
+  return *internal_default_instance();
+}
+
+
+void RpcResponse::Clear() {
+// @@protoc_insertion_point(message_clear_start:smartcampus.internal.RpcResponse)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  payload_.ClearToEmpty(&::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  request_id_ = 0u;
+  _internal_metadata_.Clear<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>();
+}
+
+const char* RpcResponse::_InternalParse(const char* ptr, ::PROTOBUF_NAMESPACE_ID::internal::ParseContext* ctx) {
+#define CHK_(x) if (PROTOBUF_PREDICT_FALSE(!(x))) goto failure
+  ::PROTOBUF_NAMESPACE_ID::Arena* arena = GetArena(); (void)arena;
+  while (!ctx->Done(&ptr)) {
+    ::PROTOBUF_NAMESPACE_ID::uint32 tag;
+    ptr = ::PROTOBUF_NAMESPACE_ID::internal::ReadTag(ptr, &tag);
+    CHK_(ptr);
+    switch (tag >> 3) {
+      // uint32 request_id = 1;
+      case 1:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 8)) {
+          request_id_ = ::PROTOBUF_NAMESPACE_ID::internal::ReadVarint32(&ptr);
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      // bytes payload = 2;
+      case 2:
+        if (PROTOBUF_PREDICT_TRUE(static_cast<::PROTOBUF_NAMESPACE_ID::uint8>(tag) == 18)) {
+          auto str = _internal_mutable_payload();
+          ptr = ::PROTOBUF_NAMESPACE_ID::internal::InlineGreedyStringParser(str, ptr, ctx);
+          CHK_(ptr);
+        } else goto handle_unusual;
+        continue;
+      default: {
+      handle_unusual:
+        if ((tag & 7) == 4 || tag == 0) {
+          ctx->SetLastTag(tag);
+          goto success;
+        }
+        ptr = UnknownFieldParse(tag,
+            _internal_metadata_.mutable_unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(),
+            ptr, ctx);
+        CHK_(ptr != nullptr);
+        continue;
+      }
+    }  // switch
+  }  // while
+success:
+  return ptr;
+failure:
+  ptr = nullptr;
+  goto success;
+#undef CHK_
+}
+
+::PROTOBUF_NAMESPACE_ID::uint8* RpcResponse::_InternalSerialize(
+    ::PROTOBUF_NAMESPACE_ID::uint8* target, ::PROTOBUF_NAMESPACE_ID::io::EpsCopyOutputStream* stream) const {
+  // @@protoc_insertion_point(serialize_to_array_start:smartcampus.internal.RpcResponse)
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  // uint32 request_id = 1;
+  if (this->request_id() != 0) {
+    target = stream->EnsureSpace(target);
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::WriteUInt32ToArray(1, this->_internal_request_id(), target);
+  }
+
+  // bytes payload = 2;
+  if (this->payload().size() > 0) {
+    target = stream->WriteBytesMaybeAliased(
+        2, this->_internal_payload(), target);
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    target = ::PROTOBUF_NAMESPACE_ID::internal::WireFormat::InternalSerializeUnknownFieldsToArray(
+        _internal_metadata_.unknown_fields<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(::PROTOBUF_NAMESPACE_ID::UnknownFieldSet::default_instance), target, stream);
+  }
+  // @@protoc_insertion_point(serialize_to_array_end:smartcampus.internal.RpcResponse)
+  return target;
+}
+
+size_t RpcResponse::ByteSizeLong() const {
+// @@protoc_insertion_point(message_byte_size_start:smartcampus.internal.RpcResponse)
+  size_t total_size = 0;
+
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  // Prevent compiler warnings about cached_has_bits being unused
+  (void) cached_has_bits;
+
+  // bytes payload = 2;
+  if (this->payload().size() > 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::BytesSize(
+        this->_internal_payload());
+  }
+
+  // uint32 request_id = 1;
+  if (this->request_id() != 0) {
+    total_size += 1 +
+      ::PROTOBUF_NAMESPACE_ID::internal::WireFormatLite::UInt32Size(
+        this->_internal_request_id());
+  }
+
+  if (PROTOBUF_PREDICT_FALSE(_internal_metadata_.have_unknown_fields())) {
+    return ::PROTOBUF_NAMESPACE_ID::internal::ComputeUnknownFieldsSize(
+        _internal_metadata_, total_size, &_cached_size_);
+  }
+  int cached_size = ::PROTOBUF_NAMESPACE_ID::internal::ToCachedSize(total_size);
+  SetCachedSize(cached_size);
+  return total_size;
+}
+
+void RpcResponse::MergeFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_merge_from_start:smartcampus.internal.RpcResponse)
+  GOOGLE_DCHECK_NE(&from, this);
+  const RpcResponse* source =
+      ::PROTOBUF_NAMESPACE_ID::DynamicCastToGenerated<RpcResponse>(
+          &from);
+  if (source == nullptr) {
+  // @@protoc_insertion_point(generalized_merge_from_cast_fail:smartcampus.internal.RpcResponse)
+    ::PROTOBUF_NAMESPACE_ID::internal::ReflectionOps::Merge(from, this);
+  } else {
+  // @@protoc_insertion_point(generalized_merge_from_cast_success:smartcampus.internal.RpcResponse)
+    MergeFrom(*source);
+  }
+}
+
+void RpcResponse::MergeFrom(const RpcResponse& from) {
+// @@protoc_insertion_point(class_specific_merge_from_start:smartcampus.internal.RpcResponse)
+  GOOGLE_DCHECK_NE(&from, this);
+  _internal_metadata_.MergeFrom<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(from._internal_metadata_);
+  ::PROTOBUF_NAMESPACE_ID::uint32 cached_has_bits = 0;
+  (void) cached_has_bits;
+
+  if (from.payload().size() > 0) {
+    _internal_set_payload(from._internal_payload());
+  }
+  if (from.request_id() != 0) {
+    _internal_set_request_id(from._internal_request_id());
+  }
+}
+
+void RpcResponse::CopyFrom(const ::PROTOBUF_NAMESPACE_ID::Message& from) {
+// @@protoc_insertion_point(generalized_copy_from_start:smartcampus.internal.RpcResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+void RpcResponse::CopyFrom(const RpcResponse& from) {
+// @@protoc_insertion_point(class_specific_copy_from_start:smartcampus.internal.RpcResponse)
+  if (&from == this) return;
+  Clear();
+  MergeFrom(from);
+}
+
+bool RpcResponse::IsInitialized() const {
+  return true;
+}
+
+void RpcResponse::InternalSwap(RpcResponse* other) {
+  using std::swap;
+  _internal_metadata_.Swap<::PROTOBUF_NAMESPACE_ID::UnknownFieldSet>(&other->_internal_metadata_);
+  payload_.Swap(&other->payload_, &::PROTOBUF_NAMESPACE_ID::internal::GetEmptyStringAlreadyInited(), GetArena());
+  swap(request_id_, other->request_id_);
+}
+
+::PROTOBUF_NAMESPACE_ID::Metadata RpcResponse::GetMetadata() const {
+  return GetMetadataStatic();
+}
+
+
 // @@protoc_insertion_point(namespace_scope)
 }  // namespace internal
 }  // namespace smartcampus
@@ -1880,6 +2442,12 @@ template<> PROTOBUF_NOINLINE ::smartcampus::internal::SendToClientRequest* Arena
 }
 template<> PROTOBUF_NOINLINE ::smartcampus::internal::SendToClientResponse* Arena::CreateMaybeMessage< ::smartcampus::internal::SendToClientResponse >(Arena* arena) {
   return Arena::CreateMessageInternal< ::smartcampus::internal::SendToClientResponse >(arena);
+}
+template<> PROTOBUF_NOINLINE ::smartcampus::internal::RpcRequest* Arena::CreateMaybeMessage< ::smartcampus::internal::RpcRequest >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::smartcampus::internal::RpcRequest >(arena);
+}
+template<> PROTOBUF_NOINLINE ::smartcampus::internal::RpcResponse* Arena::CreateMaybeMessage< ::smartcampus::internal::RpcResponse >(Arena* arena) {
+  return Arena::CreateMessageInternal< ::smartcampus::internal::RpcResponse >(arena);
 }
 PROTOBUF_NAMESPACE_CLOSE
 

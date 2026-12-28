@@ -9,6 +9,7 @@ add_executable(main
     binder/jwt_module.cpp
     binder/pwd_module.cpp
     binder/json_module.cpp
+    binder/rpc_module.cpp
     rpc/gateway_client.cpp)
 
 target_include_directories(main PRIVATE . rpc)

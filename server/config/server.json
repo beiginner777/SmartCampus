@@ -41,5 +41,13 @@
   "agent_grpc": {
     "host": "127.0.0.1",
     "port": 9003
+  },
+  "worker_grpc": {
+    "host": "127.0.0.1",
+    "port": 9004
+  },
+  "resource_grpc": {
+    "host": "127.0.0.1",
+    "port": 9005
   }
 }

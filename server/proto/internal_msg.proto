@@ -72,3 +72,23 @@ message SendToClientRequest {
 message SendToClientResponse {
   int32 code = 1;       // 0=成功，非 0=失败（如连接不存在）
 }
+
+// ---------------------------------------------------------------------------
+// 服务间 RPC：业务节点互相调用（Main <-> Worker / Agent / Resource）
+//   - 统一 NodeService.Call，method 名区分具体逻辑，payload 用 JSON 透传（同信封模式）
+//   - 每个业务节点都注册 NodeService：既当客户端（发请求）也当服务端（收请求）
+// ---------------------------------------------------------------------------
+service NodeService {
+  rpc Call(RpcRequest) returns (RpcResponse);
+}
+
+message RpcRequest {
+  string method = 1;      // 方法名，如 "submit_attendance"
+  uint32 request_id = 2;  // 请求 ID（回包关联，由调用方生成）
+  bytes  payload = 3;     // 参数，JSON 序列化
+}
+
+message RpcResponse {
+  uint32 request_id = 1;  // 请求 ID（回包关联，原样带回）
+  bytes  payload = 2;     // 结果，JSON 序列化
+}

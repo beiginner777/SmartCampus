@@ -31,4 +31,8 @@ function start_smart_campus()
     for _, path in ipairs(base) do
         dofile(path)   -- 失败会抛 Lua 错误，由引擎 pcall 捕获
     end
+    -- demo：测试服务间 RPC（worker 需已启动），验证回包 callback 触发
+    rpc.callWithoutWaiting("worker", "echo", {test = 1, hello = "world"}, function(result)
+        log.info("main 收到 worker 回包: " .. json.encode(result))
+    end)
 end

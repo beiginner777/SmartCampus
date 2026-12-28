@@ -247,6 +247,67 @@ GatewayService::Service::~Service() {
 }
 
 
+static const char* NodeService_method_names[] = {
+  "/smartcampus.internal.NodeService/Call",
+};
+
+std::unique_ptr< NodeService::Stub> NodeService::NewStub(const std::shared_ptr< ::grpc::ChannelInterface>& channel, const ::grpc::StubOptions& options) {
+  (void)options;
+  std::unique_ptr< NodeService::Stub> stub(new NodeService::Stub(channel));
+  return stub;
+}
+
+NodeService::Stub::Stub(const std::shared_ptr< ::grpc::ChannelInterface>& channel)
+  : channel_(channel), rpcmethod_Call_(NodeService_method_names[0], ::grpc::internal::RpcMethod::NORMAL_RPC, channel)
+  {}
+
+::grpc::Status NodeService::Stub::Call(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest& request, ::smartcampus::internal::RpcResponse* response) {
+  return ::grpc::internal::BlockingUnaryCall< ::smartcampus::internal::RpcRequest, ::smartcampus::internal::RpcResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), rpcmethod_Call_, context, request, response);
+}
+
+void NodeService::Stub::experimental_async::Call(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest* request, ::smartcampus::internal::RpcResponse* response, std::function<void(::grpc::Status)> f) {
+  ::grpc::internal::CallbackUnaryCall< ::smartcampus::internal::RpcRequest, ::smartcampus::internal::RpcResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_Call_, context, request, response, std::move(f));
+}
+
+void NodeService::Stub::experimental_async::Call(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest* request, ::smartcampus::internal::RpcResponse* response, ::grpc::experimental::ClientUnaryReactor* reactor) {
+  ::grpc::internal::ClientCallbackUnaryFactory::Create< ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(stub_->channel_.get(), stub_->rpcmethod_Call_, context, request, response, reactor);
+}
+
+::grpc::ClientAsyncResponseReader< ::smartcampus::internal::RpcResponse>* NodeService::Stub::PrepareAsyncCallRaw(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest& request, ::grpc::CompletionQueue* cq) {
+  return ::grpc::internal::ClientAsyncResponseReaderHelper::Create< ::smartcampus::internal::RpcResponse, ::smartcampus::internal::RpcRequest, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(channel_.get(), cq, rpcmethod_Call_, context, request);
+}
+
+::grpc::ClientAsyncResponseReader< ::smartcampus::internal::RpcResponse>* NodeService::Stub::AsyncCallRaw(::grpc::ClientContext* context, const ::smartcampus::internal::RpcRequest& request, ::grpc::CompletionQueue* cq) {
+  auto* result =
+    this->PrepareAsyncCallRaw(context, request, cq);
+  result->StartCall();
+  return result;
+}
+
+NodeService::Service::Service() {
+  AddMethod(new ::grpc::internal::RpcServiceMethod(
+      NodeService_method_names[0],
+      ::grpc::internal::RpcMethod::NORMAL_RPC,
+      new ::grpc::internal::RpcMethodHandler< NodeService::Service, ::smartcampus::internal::RpcRequest, ::smartcampus::internal::RpcResponse, ::grpc::protobuf::MessageLite, ::grpc::protobuf::MessageLite>(
+          [](NodeService::Service* service,
+             ::grpc::ServerContext* ctx,
+             const ::smartcampus::internal::RpcRequest* req,
+             ::smartcampus::internal::RpcResponse* resp) {
+               return service->Call(ctx, req, resp);
+             }, this)));
+}
+
+NodeService::Service::~Service() {
+}
+
+::grpc::Status NodeService::Service::Call(::grpc::ServerContext* context, const ::smartcampus::internal::RpcRequest* request, ::smartcampus::internal::RpcResponse* response) {
+  (void) context;
+  (void) request;
+  (void) response;
+  return ::grpc::Status(::grpc::StatusCode::UNIMPLEMENTED, "");
+}
+
+
 }  // namespace smartcampus
 }  // namespace internal
 
