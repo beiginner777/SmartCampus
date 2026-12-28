@@ -15,6 +15,7 @@
 #include <QTextEdit>
 #include <QTime>
 #include <QVBoxLayout>
+#include <QStyleFactory>
 
 #include "IProtocolCodec.h"
 #include "pluginmanager.h"
@@ -83,6 +84,7 @@ ProtocolDebugger::ProtocolDebugger(PluginManager* pluginManager, QWidget* parent
     hexView_->setReadOnly(true);
     receiveTabs_->addTab(jsonView_, QStringLiteral("JSON"));
     receiveTabs_->addTab(hexView_, QStringLiteral("十六进制"));
+    receiveTabs_->setStyle(QStyleFactory::create("Fusion"));
     root->addWidget(receiveTabs_, 1);
 
     // 历史帧 + 错误码字典

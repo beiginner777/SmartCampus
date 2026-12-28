@@ -18,6 +18,7 @@
 #include "test/widgetstestpage.h"
 #include "alarm/alarmcenter.h"
 #include "alarmtypes.h"
+#include "config/configpanel.h"
 #include "sqlrepository.h"
 #include "storageworker.h"
 
@@ -76,7 +77,9 @@ void MainWindow::initUI() {
     addPanel("监控大屏", new MonitorDashboard(this));
     addPanel("协议调试", new ProtocolDebugger(pluginManager_, this));
     addPanel("模拟学生", nullptr);
-    addPanel("配置面板", nullptr);
+
+    configPanel_ = new ConfigPanel(repo_, this);
+    addPanel("配置面板", configPanel_);
 
     alarmCenter_ = new AlarmCenter(repo_, this);
     addPanel("告警", alarmCenter_);
@@ -99,6 +102,9 @@ void MainWindow::onStorageInitialized(bool ok, const QString& error) {
     repo_->flush();
     if (alarmCenter_) {
         alarmCenter_->reload();
+    }
+    if (configPanel_) {
+        configPanel_->reload();
     }
 }
 

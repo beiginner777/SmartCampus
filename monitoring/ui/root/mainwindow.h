@@ -12,6 +12,7 @@ class PluginManager;
 class StorageWorker;
 class SqlRepository;
 class AlarmCenter;
+class ConfigPanel;
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -31,6 +32,7 @@ private:
     StorageWorker* storage_ = nullptr;
     SqlRepository* repo_ = nullptr;
     AlarmCenter* alarmCenter_ = nullptr;
+    ConfigPanel* configPanel_ = nullptr;
     void initUI();
     void addPanel(const QString& name, QWidget* w);
 };

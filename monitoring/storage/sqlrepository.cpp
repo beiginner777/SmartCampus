@@ -36,6 +36,13 @@ void SqlRepository::createSchema() {
         "  first_ts INTEGER NOT NULL,"
         "  last_ts INTEGER NOT NULL,"
         "  UNIQUE(source, subject, code))"));
+    storage_->submit(QStringLiteral(
+        "CREATE TABLE IF NOT EXISTS audit_log("
+        "  id INTEGER PRIMARY KEY AUTOINCREMENT,"
+        "  action TEXT NOT NULL,"
+        "  operator TEXT NOT NULL,"
+        "  detail TEXT NOT NULL,"
+        "  ts INTEGER NOT NULL)"));
 }
 
 void SqlRepository::flush() {
@@ -91,6 +98,23 @@ void SqlRepository::queryAlarms() {
     pending_.insert(id, QueryType::Alarms);
 }
 
+void SqlRepository::queryConfigSnapshots() {
+    const qint64 id = storage_->query(QStringLiteral(
+        "SELECT version, data, ts FROM config_snapshot ORDER BY ts ASC"));
+    pending_.insert(id, QueryType::ConfigSnapshots);
+}
+
+void SqlRepository::insertAuditLog(const QString& action, const QString& op, const QString& detail) {
+    storage_->submit(QStringLiteral("INSERT INTO audit_log(action, operator, detail, ts) VALUES(?, ?, ?, ?)"),
+                     {action, op, detail, QDateTime::currentMSecsSinceEpoch()});
+}
+
+void SqlRepository::queryAuditLogs() {
+    const qint64 id = storage_->query(QStringLiteral(
+        "SELECT action, operator, detail, ts FROM audit_log ORDER BY ts DESC"));
+    pending_.insert(id, QueryType::AuditLogs);
+}
+
 void SqlRepository::onQueryResult(qint64 requestId, const QVariantList& rows) {
     switch (pending_.take(requestId)) {
     case QueryType::ProtocolLogs:
@@ -98,6 +122,12 @@ void SqlRepository::onQueryResult(qint64 requestId, const QVariantList& rows) {
         break;
     case QueryType::Alarms:
         emit alarmsLoaded(rows);
+        break;
+    case QueryType::ConfigSnapshots:
+        emit configSnapshotsLoaded(rows);
+        break;
+    case QueryType::AuditLogs:
+        emit auditLogsLoaded(rows);
         break;
     }
 }

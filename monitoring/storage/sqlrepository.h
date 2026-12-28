@@ -35,16 +35,23 @@ public:
     void removeAlarm(const QString& source, const QString& subject, quint32 code);
     void queryAlarms();
 
+    // 配置快照 + 审计（M5 Phase2）
+    void queryConfigSnapshots();
+    void insertAuditLog(const QString& action, const QString& op, const QString& detail);
+    void queryAuditLogs();
+
 signals:
     void protocolLogsLoaded(const QVariantList& rows);  // 每行一个 QVariantMap
     void alarmsLoaded(const QVariantList& rows);        // 每行一个 QVariantMap
+    void configSnapshotsLoaded(const QVariantList& rows);
+    void auditLogsLoaded(const QVariantList& rows);
 
 private slots:
     void onQueryResult(qint64 requestId, const QVariantList& rows);
     void onQueryError(qint64 requestId, const QString& error);
 
 private:
-    enum class QueryType { ProtocolLogs, Alarms };
+    enum class QueryType { ProtocolLogs, Alarms, ConfigSnapshots, AuditLogs };
     StorageWorker* storage_;
     QHash<qint64, QueryType> pending_;  // requestId → 查询类型，路由用
 };
