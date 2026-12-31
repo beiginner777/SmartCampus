@@ -28,6 +28,10 @@ enum class MsgType : uint16_t {
     kPositionReportReq = 0x0007,  // 坐标上报：{"lng","lat"}
     kUserOffline = 0x0010,        // 内部：gate 通知 agent 用户下线（断开/登出）
 
+    // 即时通讯（单聊；0x0021 群聊发送预留）
+    kChatSendReq = 0x0020,     // 发消息：{"to_uid","content","client_msg_id","message_type"}
+    kChatHistoryReq = 0x0022,  // 拉历史：{"to_uid","before_message_id","limit"}
+
     kAuthResp = 0x8006,
     kHeartbeatResp = 0x8003,
     kLogoutResp = 0x8004,
@@ -36,6 +40,9 @@ enum class MsgType : uint16_t {
     kUserEnter = 0x8008,     // 推送：{"uid","lng","lat","nickname"}
     kUserLeave = 0x8009,     // 推送：{"uid"}
     kPositionUpdate = 0x800A,// 推送：{"uid","lng","lat"}
+    kChatSendResp = 0x8020,     // {"code","message_id"}
+    kChatMessagePush = 0x8021,  // 推送：{"from_uid","content","message_id","message_type","created_at"}
+    kChatHistoryResp = 0x8023,  // {"code","messages":[...]}
     kError = 0x8000,
 };
 

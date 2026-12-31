@@ -14,26 +14,40 @@ namespace mainnode {
 
 namespace {
 
-// 下行协议表：msg_type → 协议名（每个协议一个发送闭包，msg_type 固定）
+// 下行协议表：msg_type → 协议名 + 是否按 uid 广播
 struct DownstreamProtocol {
     uint16_t msg_type;
     const char* name;
+    bool by_uid;  // true=按 uid 广播，false=按 conn_id 单播
 };
 
 const DownstreamProtocol kDownstreamProtocols[] = {
-    {0x8999, "c_test_resp"},
-    // 后续 M3 考勤等下行响应在这里加
+    {0x8999, "c_test_resp", false},         // 测试协议（按 conn_id）
+    {0x8020, "c_chat_send_resp", false},    // 发消息 ACK（按 conn_id）
+    {0x8021, "c_chat_message_push", true},  // 消息推送（按 uid）
+    {0x8023, "c_chat_history_resp", false}, // 历史响应（按 conn_id）
 };
 
-// for_caller.c_xxx(conn_id, seq, body)：发送闭包（msg_type 作为 upvalue 固定）
+// for_caller.c_xxx：发送闭包（msg_type + by_uid 作为 upvalue 固定）
 int lua_send_closure(lua_State* L) {
     uint16_t msg_type = static_cast<uint16_t>(lua_tointeger(L, lua_upvalueindex(1)));
+    bool by_uid = lua_toboolean(L, lua_upvalueindex(2)) != 0;
     Context* ctx = get_context(L);
-    const char* conn_id = luaL_checkstring(L, 1);
-    uint32_t seq = static_cast<uint32_t>(luaL_checkinteger(L, 2));
-    size_t len = 0;
-    const char* body = luaL_checklstring(L, 3, &len);
-    if (ctx && ctx->rpc) {
+    if (!ctx || !ctx->rpc) {
+        return 0;
+    }
+    if (by_uid) {
+        // for_caller.c_xxx(uid, body)
+        uint32_t uid = static_cast<uint32_t>(luaL_checkinteger(L, 1));
+        size_t len = 0;
+        const char* body = luaL_checklstring(L, 2, &len);
+        ctx->rpc->send_to_uid(uid, msg_type, 0, std::string(body, len));
+    } else {
+        // for_caller.c_xxx(conn_id, seq, body)
+        const char* conn_id = luaL_checkstring(L, 1);
+        uint32_t seq = static_cast<uint32_t>(luaL_checkinteger(L, 2));
+        size_t len = 0;
+        const char* body = luaL_checklstring(L, 3, &len);
         ctx->rpc->send_to(conn_id, msg_type, seq, std::string(body, len));
     }
     return 0;
@@ -44,8 +58,9 @@ int lua_send_closure(lua_State* L) {
 void register_for_caller_module(lua_State* L) {
     lua_newtable(L);  // for_caller = {}
     for (const auto& p : kDownstreamProtocols) {
-        lua_pushinteger(L, p.msg_type);  // upvalue: msg_type
-        lua_pushcclosure(L, lua_send_closure, 1);
+        lua_pushinteger(L, p.msg_type);  // upvalue 1: msg_type
+        lua_pushboolean(L, p.by_uid);    // upvalue 2: by_uid
+        lua_pushcclosure(L, lua_send_closure, 2);
         lua_setfield(L, -2, p.name);  // for_caller[name] = 闭包
     }
     lua_setglobal(L, "for_caller");
