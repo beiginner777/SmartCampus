@@ -13,6 +13,8 @@ local function on_chat_send(conn_id, uid, seq, body)
         return
     end
 
+    -- TODO: 根据client_msg_id 做幂等
+
     -- 找/建会话（单聊）
     local thread_id = chat.find_or_create_thread(uid, to_uid)
     if not thread_id then

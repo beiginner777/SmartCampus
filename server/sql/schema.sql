@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS chatmessage (
     content TEXT NOT NULL,
     message_type SMALLINT NOT NULL DEFAULT 0,  -- 0=文本 1=图片 2=表情 3=文件
     client_msg_id VARCHAR(64),                 -- 客户端幂等 id（NULL 则不幂等）
-    status SMALLINT NOT NULL DEFAULT 0,        -- 0=未读 1=已读 2=撤回
+    status SMALLINT NOT NULL DEFAULT 0,        -- 0=未读 1=已读 2=撤回 3=发送失败
     created_at TIMESTAMP NOT NULL DEFAULT now(),
     UNIQUE (client_msg_id)
 );
