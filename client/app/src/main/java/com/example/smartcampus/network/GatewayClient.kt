@@ -8,6 +8,9 @@ import com.example.smartcampus.network.dto.NearbyUser
 import com.example.smartcampus.network.dto.PositionReportReq
 import com.example.smartcampus.network.dto.PositionReportResp
 import com.example.smartcampus.network.dto.PositionUpdate
+import com.example.smartcampus.network.dto.PostBroadcast
+import com.example.smartcampus.network.dto.PostReportReq
+import com.example.smartcampus.network.dto.PostResp
 import com.example.smartcampus.network.dto.UserEnter
 import com.example.smartcampus.network.dto.UserLeave
 import com.example.smartcampus.network.protocol.MsgType
@@ -70,6 +73,14 @@ class GatewayClient(
     private val _presence = MutableStateFlow<Map<Long, NearbyUser>>(emptyMap())
     val presence: StateFlow<Map<Long, NearbyUser>> = _presence.asStateFlow()
 
+    /** 收到的气泡广播（一次性事件，供地图显示 3s） */
+    private val _broadcasts = MutableSharedFlow<PostBroadcast>(extraBufferCapacity = 64)
+    val broadcasts: SharedFlow<PostBroadcast> = _broadcasts.asSharedFlow()
+
+    /** 发布气泡结果（发送成功/失败，一次性事件） */
+    private val _postResults = MutableSharedFlow<PostResp>(extraBufferCapacity = 16)
+    val postResults: SharedFlow<PostResp> = _postResults.asSharedFlow()
+
     private var host = ""
     private var port = 0
     private var token = ""
@@ -116,6 +127,13 @@ class GatewayClient(
         if (_state.value != GatewayState.Authed) return
         val body = json.encodeToString(PositionReportReq(lng, lat)).toByteArray(Charsets.UTF_8)
         tcpClient.send(MsgType.POSITION_REPORT_REQ, body)
+    }
+
+    /** 发布气泡（仅鉴权成功后才发） */
+    fun sendPost(content: String, tags: List<String>, lng: Double, lat: Double) {
+        if (_state.value != GatewayState.Authed) return
+        val body = json.encodeToString(PostReportReq(content, tags, lng, lat)).toByteArray(Charsets.UTF_8)
+        tcpClient.send(MsgType.POST_REQ, body)
     }
 
     private fun observeTransport() {
@@ -181,6 +199,8 @@ class GatewayClient(
             MsgType.USER_ENTER -> handleUserEnter(pkt)
             MsgType.USER_LEAVE -> handleUserLeave(pkt)
             MsgType.POSITION_UPDATE -> handlePositionUpdate(pkt)
+            MsgType.POST_RESP -> handlePostResp(pkt)
+            MsgType.POST_BROADCAST -> handlePostBroadcast(pkt)
             else -> Unit
         }
     }
@@ -249,6 +269,16 @@ class GatewayClient(
             val existing = map[u.uid] ?: return@update map
             map + (u.uid to existing.copy(lng = u.lng, lat = u.lat))
         }
+    }
+
+    private fun handlePostResp(pkt: Packet) {
+        val resp = decodeOrNull<PostResp>(pkt.body) ?: return
+        _postResults.tryEmit(resp)
+    }
+
+    private fun handlePostBroadcast(pkt: Packet) {
+        val b = decodeOrNull<PostBroadcast>(pkt.body) ?: return
+        _broadcasts.tryEmit(b)
     }
 
     private fun startHeartbeat() {

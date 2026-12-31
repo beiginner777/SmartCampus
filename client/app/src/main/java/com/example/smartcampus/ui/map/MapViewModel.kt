@@ -14,12 +14,17 @@ import com.example.smartcampus.network.ConnectionState
 import com.example.smartcampus.network.GatewayClient
 import com.example.smartcampus.network.GatewayEvent
 import com.example.smartcampus.network.GatewayState
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+/** 一条气泡：uid 对应的头像旁显示内容，3s 后自动消失 */
+data class Bubble(val content: String, val tags: List<String>)
 
 /**
  * 地图界面 ViewModel：会话连接 + 持续定位 + 坐标上报 + 附近用户展示。
@@ -47,6 +52,15 @@ class MapViewModel(
     private val _kickMessage = MutableStateFlow<String?>(null)
     val kickMessage: StateFlow<String?> = _kickMessage.asStateFlow()
 
+    /** 气泡：uid → 气泡内容（3s 后自动移除） */
+    private val _bubbles = MutableStateFlow<Map<Long, Bubble>>(emptyMap())
+    val bubbles: StateFlow<Map<Long, Bubble>> = _bubbles.asStateFlow()
+
+    /** 发布气泡结果提示（一次性，供 UI toast） */
+    private val _postResultMessage = MutableStateFlow<String?>(null)
+    val postResultMessage: StateFlow<String?> = _postResultMessage.asStateFlow()
+
+    private var selfUid: Long = 0
     private var connectedToken: String? = null
     private var locationJob: Job? = null
 
@@ -59,12 +73,21 @@ class MapViewModel(
                 }
             }
         }
+        viewModelScope.launch {
+            gatewayClient.broadcasts.collect { b -> showBubble(b.uid, Bubble(b.content, b.tags)) }
+        }
+        viewModelScope.launch {
+            gatewayClient.postResults.collect { resp ->
+                _postResultMessage.value = if (resp.code == 0) "发布成功" else "发布失败"
+            }
+        }
     }
 
     /** 用当前会话连网关（幂等：同一 token 不重复连） */
     fun connect(session: Session) {
         if (connectedToken == session.token) return
         connectedToken = session.token
+        selfUid = session.uid
         viewModelScope.launch {
             val config = settingsRepository.serverConfig.first()
             gatewayClient.connect(config.host, config.gatewayPort, session.token)
@@ -102,7 +125,32 @@ class MapViewModel(
         _kickMessage.value = null
     }
 
+    /** 发布气泡（带当前坐标）；发布后自己的头像旁也显示 3s */
+    fun sendPost(content: String, tags: List<String>) {
+        val loc = _myLocation.value
+        if (loc == null) {
+            _postResultMessage.value = "定位未就绪，稍后再试"
+            return
+        }
+        gatewayClient.sendPost(content, tags, loc.latLng.longitude, loc.latLng.latitude)
+        showBubble(selfUid, Bubble(content, tags))
+    }
+
+    fun dismissPostResult() {
+        _postResultMessage.value = null
+    }
+
+    private fun showBubble(uid: Long, bubble: Bubble) {
+        _bubbles.update { it + (uid to bubble) }
+        viewModelScope.launch {
+            delay(BUBBLE_DURATION_MS)
+            _bubbles.update { it - uid }
+        }
+    }
+
     companion object {
+        private const val BUBBLE_DURATION_MS = 3_000L
+
         fun factory(container: AppContainer): ViewModelProvider.Factory =
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
