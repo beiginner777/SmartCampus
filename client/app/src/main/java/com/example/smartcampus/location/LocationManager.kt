@@ -8,8 +8,11 @@ import com.amap.api.location.AMapLocationClientOption
 import com.amap.api.location.AMapLocationListener
 import com.amap.api.maps.model.LatLng
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /** 一次定位结果：坐标 + 精度（米） */
 data class LocationPoint(
@@ -28,6 +31,10 @@ class LocationManager(private val context: Context) {
     private val _locations = MutableSharedFlow<LocationPoint>(extraBufferCapacity = 16)
     val locations: SharedFlow<LocationPoint> = _locations.asSharedFlow()
 
+    /** 最近一次定位结果（供 broadcast 页拉附近历史等场景读取，无需重复订阅定位流） */
+    private val _lastLocation = MutableStateFlow<LocationPoint?>(null)
+    val lastLocation: StateFlow<LocationPoint?> = _lastLocation.asStateFlow()
+
     private var client: AMapLocationClient? = null
 
     private val listener = AMapLocationListener { location ->
@@ -38,7 +45,9 @@ class LocationManager(private val context: Context) {
         }
         // 用 Log.w（华为/荣耀默认过滤 Log.d/Log.i）
         Log.w(TAG, "定位成功 lat=${location.latitude} lng=${location.longitude} accuracy=${location.accuracy}m type=${location.locationType}")
-        _locations.tryEmit(LocationPoint(LatLng(location.latitude, location.longitude), location.accuracy))
+        val point = LocationPoint(LatLng(location.latitude, location.longitude), location.accuracy)
+        _lastLocation.value = point
+        _locations.tryEmit(point)
     }
 
     fun start() {

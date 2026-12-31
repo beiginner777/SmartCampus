@@ -9,6 +9,8 @@ import com.example.smartcampus.network.dto.PositionReportReq
 import com.example.smartcampus.network.dto.PositionReportResp
 import com.example.smartcampus.network.dto.PositionUpdate
 import com.example.smartcampus.network.dto.PostBroadcast
+import com.example.smartcampus.network.dto.PostListReq
+import com.example.smartcampus.network.dto.PostListResp
 import com.example.smartcampus.network.dto.PostReportReq
 import com.example.smartcampus.network.dto.PostResp
 import com.example.smartcampus.network.dto.UserEnter
@@ -81,6 +83,10 @@ class GatewayClient(
     private val _postResults = MutableSharedFlow<PostResp>(extraBufferCapacity = 16)
     val postResults: SharedFlow<PostResp> = _postResults.asSharedFlow()
 
+    /** 附近气泡历史（POST_LIST_RESP 响应，一次性事件） */
+    private val _postList = MutableSharedFlow<PostListResp>(extraBufferCapacity = 16)
+    val postList: SharedFlow<PostListResp> = _postList.asSharedFlow()
+
     private var host = ""
     private var port = 0
     private var token = ""
@@ -134,6 +140,13 @@ class GatewayClient(
         if (_state.value != GatewayState.Authed) return
         val body = json.encodeToString(PostReportReq(content, tags, lng, lat)).toByteArray(Charsets.UTF_8)
         tcpClient.send(MsgType.POST_REQ, body)
+    }
+
+    /** 拉附近气泡历史（仅鉴权成功后才发） */
+    fun requestPostList(lng: Double, lat: Double) {
+        if (_state.value != GatewayState.Authed) return
+        val body = json.encodeToString(PostListReq(lng, lat)).toByteArray(Charsets.UTF_8)
+        tcpClient.send(MsgType.POST_LIST_REQ, body)
     }
 
     private fun observeTransport() {
@@ -201,6 +214,7 @@ class GatewayClient(
             MsgType.POSITION_UPDATE -> handlePositionUpdate(pkt)
             MsgType.POST_RESP -> handlePostResp(pkt)
             MsgType.POST_BROADCAST -> handlePostBroadcast(pkt)
+            MsgType.POST_LIST_RESP -> handlePostListResp(pkt)
             else -> Unit
         }
     }
@@ -279,6 +293,11 @@ class GatewayClient(
     private fun handlePostBroadcast(pkt: Packet) {
         val b = decodeOrNull<PostBroadcast>(pkt.body) ?: return
         _broadcasts.tryEmit(b)
+    }
+
+    private fun handlePostListResp(pkt: Packet) {
+        val resp = decodeOrNull<PostListResp>(pkt.body) ?: return
+        _postList.tryEmit(resp)
     }
 
     private fun startHeartbeat() {

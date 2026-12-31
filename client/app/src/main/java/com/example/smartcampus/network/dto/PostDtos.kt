@@ -39,3 +39,18 @@ data class PostBroadcast(
     val lat: Double,
     val ts: Long = 0,
 )
+
+/** 拉附近气泡历史请求（C→S，POST_LIST_REQ 0x0009） */
+@Serializable
+data class PostListReq(
+    val lng: Double,
+    val lat: Double,
+    val limit: Int = 20,
+)
+
+/** 附近气泡历史响应（S→C，POST_LIST_RESP 0x800D） */
+@Serializable
+data class PostListResp(
+    val code: Int = -1,
+    val list: List<PostBroadcast> = emptyList(),
+)

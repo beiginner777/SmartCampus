@@ -58,7 +58,7 @@ import kotlin.math.floor
  * 地图主界面（M2）：登录后展示地图 + 附近用户头像（缩放聚合）+ 搜索高亮，持续定位并周期上报坐标。
  */
 @Composable
-fun MapScreen(session: Session, viewModel: MapViewModel) {
+fun MapScreen(session: Session, viewModel: MapViewModel, modifier: Modifier = Modifier) {
     val gatewayState by viewModel.gatewayState.collectAsState()
     val presence by viewModel.presence.collectAsState()
     val myLocation by viewModel.myLocation.collectAsState()
@@ -218,7 +218,7 @@ fun MapScreen(session: Session, viewModel: MapViewModel) {
     val roleText = if (session.role == 1) "教师" else "学生"
     val accuracyText = myLocation?.accuracy?.let { "${it.toInt()}m" } ?: "--"
 
-    Box(Modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize()) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
 
         Surface(
