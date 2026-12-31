@@ -121,6 +121,23 @@ if(NOT MSVC)
     target_compile_options(jsoncpp PRIVATE -w)
 endif()
 
+# --- Lua 5.1.5 (vendored, 纯 C API，供 main/agent/worker 内嵌) ---
+set(LUA_SRC "${CMAKE_CURRENT_SOURCE_DIR}/third-party/lua-5.1.5/src")
+set(LUA_SOURCES
+    ${LUA_SRC}/lapi.c ${LUA_SRC}/lcode.c ${LUA_SRC}/ldebug.c ${LUA_SRC}/ldo.c
+    ${LUA_SRC}/ldump.c ${LUA_SRC}/lfunc.c ${LUA_SRC}/lgc.c ${LUA_SRC}/llex.c
+    ${LUA_SRC}/lmem.c ${LUA_SRC}/lobject.c ${LUA_SRC}/lopcodes.c ${LUA_SRC}/lparser.c
+    ${LUA_SRC}/lstate.c ${LUA_SRC}/lstring.c ${LUA_SRC}/ltable.c ${LUA_SRC}/ltm.c
+    ${LUA_SRC}/lundump.c ${LUA_SRC}/lvm.c ${LUA_SRC}/lzio.c
+    ${LUA_SRC}/lauxlib.c ${LUA_SRC}/lbaselib.c ${LUA_SRC}/ldblib.c ${LUA_SRC}/liolib.c
+    ${LUA_SRC}/lmathlib.c ${LUA_SRC}/loslib.c ${LUA_SRC}/lstrlib.c ${LUA_SRC}/ltablib.c
+    ${LUA_SRC}/loadlib.c ${LUA_SRC}/linit.c)
+add_library(lua_static STATIC ${LUA_SOURCES})
+target_include_directories(lua_static PUBLIC ${LUA_SRC})
+if(MSVC)
+    target_compile_definitions(lua_static PRIVATE _CRT_SECURE_NO_WARNINGS)
+endif()
+
 # --- spdlog (日志) ---
 set(SPDLOG_BUILD_EXAMPLE OFF CACHE BOOL "" FORCE)
 set(SPDLOG_BUILD_TESTS OFF CACHE BOOL "" FORCE)
@@ -262,7 +279,7 @@ endif()
 add_subdirectory(common)
 add_subdirectory(proto)
 add_subdirectory(gateway)
-add_subdirectory(auth)
+add_subdirectory(engine)
 
 if(BUILD_TESTING)
     add_subdirectory(tests)

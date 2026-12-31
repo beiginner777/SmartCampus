@@ -34,10 +34,6 @@ AuthService::AuthService(TcpServer& tcp, common::RedisPool& redis, common::JwtCf
                              [this](SessionPtr s, const common::Packet& pkt) {
                                  handle_auth(s, pkt);
                              });
-    router_.register_handler(static_cast<uint16_t>(MsgType::kLogoutReq),
-                             [this](SessionPtr s, const common::Packet& pkt) {
-                                 handle_logout(s, pkt);
-                             });
     router_.register_handler(static_cast<uint16_t>(MsgType::kHeartbeatReq),
                              [this](SessionPtr s, const common::Packet& pkt) {
                                  handle_heartbeat(s, pkt);

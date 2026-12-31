@@ -65,12 +65,14 @@ void TcpServer::do_accept() {
             }
         };
         session->on_disconnect = [this](SessionPtr s, const std::string& reason) {
+            unregister_conn(s->remote());  // 删 conn 映射
             uint32_t uid = s->uid();
             if (uid != 0) {
                 close_session(uid, s, reason);  // 统一下线清理
             }
         };
         session->start();
+        register_conn(session);  // 注册 conn_id → Session
         if (on_connected) {
             on_connected(session);
         }
@@ -116,6 +118,25 @@ TcpServer::SessionPtr TcpServer::find_session(uint32_t uid) {
     std::lock_guard<std::mutex> lock(mutex_);
     auto it = sessions_.find(uid);
     if (it == sessions_.end()) {
+        return nullptr;
+    }
+    return it->second.lock();
+}
+
+void TcpServer::register_conn(const SessionPtr& session) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    conn_sessions_[session->remote()] = session;
+}
+
+void TcpServer::unregister_conn(const std::string& conn_id) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    conn_sessions_.erase(conn_id);
+}
+
+TcpServer::SessionPtr TcpServer::find_conn(const std::string& conn_id) {
+    std::lock_guard<std::mutex> lock(mutex_);
+    auto it = conn_sessions_.find(conn_id);
+    if (it == conn_sessions_.end()) {
         return nullptr;
     }
     return it->second.lock();

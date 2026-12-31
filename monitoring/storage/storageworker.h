@@ -48,6 +48,6 @@ private:
     QSqlDatabase db_;
     bool inBatch_ = false; // 当前是否有活跃的事务
     int pendingCount_ = 0;
-    const int maxBatchSize_ = 100;      // 批大小阈值
+    const int maxBatchSize_ = 1;      // 批大小阈值
     QAtomicInteger<qint64> nextRequestId_{0};  // requestId 自增
 };

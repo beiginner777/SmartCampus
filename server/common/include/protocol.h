@@ -26,6 +26,7 @@ enum class MsgType : uint16_t {
     kHeartbeatReq = 0x0003,  // 心跳
     kLogoutReq = 0x0004,     // 登出
     kPositionReportReq = 0x0007,  // 坐标上报：{"lng","lat"}
+    kUserOffline = 0x0010,        // 内部：gate 通知 agent 用户下线（断开/登出）
 
     kAuthResp = 0x8006,
     kHeartbeatResp = 0x8003,

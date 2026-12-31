@@ -29,6 +29,30 @@ struct GatewayGrpcCfg {
     uint16_t port = 9001;
 };
 
+// main 节点 gRPC 配置（gate 据此连接 main；main 监听地址固定 0.0.0.0）
+struct MainGrpcCfg {
+    std::string host = "127.0.0.1";
+    uint16_t port = 9002;
+};
+
+// agent 节点 gRPC 配置（gate 据此连接 agent；agent 监听地址固定 0.0.0.0）
+struct AgentGrpcCfg {
+    std::string host = "127.0.0.1";
+    uint16_t port = 9003;
+};
+
+// worker 节点 gRPC 配置（异步落库 + 风控；worker 监听地址固定 0.0.0.0）
+struct WorkerGrpcCfg {
+    std::string host = "127.0.0.1";
+    uint16_t port = 9004;
+};
+
+// resource 节点 gRPC 配置（OSS 直传签发，占位；resource 监听地址固定 0.0.0.0）
+struct ResourceGrpcCfg {
+    std::string host = "127.0.0.1";
+    uint16_t port = 9005;
+};
+
 // PostgreSQL 配置
 struct PostgresCfg {
     std::string host = "127.0.0.1";
@@ -66,6 +90,10 @@ struct Config {
     RedisCfg redis;
     AuthCfg auth;
     GatewayGrpcCfg gateway_grpc;
+    MainGrpcCfg main_grpc;
+    AgentGrpcCfg agent_grpc;
+    WorkerGrpcCfg worker_grpc;
+    ResourceGrpcCfg resource_grpc;
 
     // 从 JSON 文本解析 (供加载与单元测试复用), 失败抛 std::runtime_error
     static Config from_json(const std::string& text);

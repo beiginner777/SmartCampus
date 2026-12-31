@@ -31,11 +31,13 @@ JwtAuth::JwtAuth(std::string secret, int expire_seconds)
     : secret_(std::move(secret)), expire_seconds_(expire_seconds) {}
 
 std::string JwtAuth::sign(uint32_t uid, const std::string& username,
-                          const std::string& nickname) const {
+                          const std::string& nickname,
+                          const std::string& role) const {
     Json::Value payload;
     payload["uid"] = static_cast<Json::Value::UInt>(uid);
     payload["username"] = username;
     payload["nickname"] = nickname;
+    payload["role"] = role;
     int64_t now = static_cast<int64_t>(std::time(nullptr));
     payload["iat"] = static_cast<Json::Value::Int>(now);  // 签发时间戳
     payload["exp"] = static_cast<Json::Value::Int>(now + expire_seconds_);  // jsoncpp 0.5.0 仅 32 位 int
@@ -82,6 +84,7 @@ bool JwtAuth::verify(const std::string& token, JwtPayload& out) const {
     out.uid = root.isMember("uid") ? root["uid"].asUInt() : 0;
     out.username = root.isMember("username") ? root["username"].asString() : "";
     out.nickname = root.isMember("nickname") ? root["nickname"].asString() : "";
+    out.role = root.isMember("role") ? root["role"].asString() : "";
     out.iat = root.isMember("iat") ? static_cast<int64_t>(root["iat"].asInt()) : 0;
     out.exp = root.isMember("exp") ? static_cast<int64_t>(root["exp"].asInt()) : 0;
 
