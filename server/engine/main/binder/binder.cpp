@@ -30,6 +30,7 @@ void bind_all(lua_State* L, Context& ctx) {
     register_pwd_module(L);
     register_json_module(L);
     register_rpc_module(L);
+    register_chat_module(L);
 }
 
 }  // namespace mainnode

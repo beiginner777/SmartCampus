@@ -1,7 +1,6 @@
 #include "engine.h"
 
 #include "binder/binder.h"
-#include "internal_msg.grpc.pb.h"
 #include "logger.h"
 
 #include <grpcpp/grpcpp.h>
@@ -10,6 +9,9 @@
 #include <stdexcept>
 #include <utility>
 
+#include "internal_service_impl.h"
+#include "main_service_impl.h"
+
 extern "C" {
 #include "lua.h"
 #include "lauxlib.h"
@@ -17,61 +19,6 @@ extern "C" {
 }
 
 namespace mainnode {
-
-namespace {
-
-// MainService 服务实现：接收 gate 转发，转调 Engine::dispatch / handle_http
-class MainServiceImpl final : public smartcampus::internal::MainService::Service {
-public:
-    explicit MainServiceImpl(Engine* engine) : engine_(engine) {}
-
-    grpc::Status ForwardMessage(grpc::ServerContext*,
-                                const smartcampus::internal::ForwardMessageRequest* req,
-                                smartcampus::internal::ForwardMessageResponse* resp) override {
-        engine_->dispatch(req->conn_id(), req->uid(), req->seq(),
-                          req->msg_type(), req->body());
-        resp->set_code(0);
-        return grpc::Status::OK;
-    }
-
-    grpc::Status HandleHttp(grpc::ServerContext*,
-                            const smartcampus::internal::HttpRequest* req,
-                            smartcampus::internal::HttpResponse* resp) override {
-        int code = 0;
-        std::string body;
-        std::map<std::string, std::string> params;
-        for (const auto& kv : req->params()) {
-            params[kv.first] = kv.second;
-        }
-        engine_->handle_http(req->path(), params, &code, &body);
-        resp->set_code(code);
-        resp->set_body(body);
-        return grpc::Status::OK;
-    }
-
-private:
-    Engine* engine_;
-};
-
-// NodeService 服务实现：服务间 RPC，收到请求转调 Engine::rpc_call
-class NodeServiceImpl final : public smartcampus::internal::NodeService::Service {
-public:
-    explicit NodeServiceImpl(Engine* engine) : engine_(engine) {}
-
-    grpc::Status Call(grpc::ServerContext*,
-                      const smartcampus::internal::RpcRequest* req,
-                      smartcampus::internal::RpcResponse* resp) override {
-        std::string result = engine_->rpc_call(req->method(), req->request_id(), req->payload());
-        resp->set_request_id(req->request_id());
-        resp->set_payload(result);
-        return grpc::Status::OK;
-    }
-
-private:
-    Engine* engine_;
-};
-
-}  // namespace
 
 Engine::Engine(std::string listen_addr, std::string script_dir, Context ctx, int rpc_thread_count)
     : listen_addr_(std::move(listen_addr)),
@@ -269,7 +216,7 @@ void Engine::run() {
     grpc::ServerBuilder builder;
     builder.AddListeningPort(listen_addr_, grpc::InsecureServerCredentials());
     builder.RegisterService(new MainServiceImpl(this));  // 所有权交给 grpc Server
-    builder.RegisterService(new NodeServiceImpl(this));  // 服务间 RPC
+    builder.RegisterService(new InternalServiceImpl(this));  // 服务间 RPC
     server_ = builder.BuildAndStart();
     if (!server_) {
         throw std::runtime_error("gRPC server start failed: " + listen_addr_);

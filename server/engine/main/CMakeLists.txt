@@ -10,7 +10,10 @@ add_executable(main
     binder/pwd_module.cpp
     binder/json_module.cpp
     binder/rpc_module.cpp
-    rpc/gateway_client.cpp)
+    binder/chat_module.cpp
+    rpc/gateway_client.cpp
+    rpc/main_service_impl.cpp
+    rpc/internal_service_impl.cpp)
 
 target_include_directories(main PRIVATE . rpc)
 

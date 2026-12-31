@@ -9,6 +9,8 @@
 #include <stdexcept>
 #include <utility>
 
+#include "rpc/internal_service_impl.h"
+
 extern "C" {
 #include "lua.h"
 #include "lauxlib.h"
@@ -16,28 +18,6 @@ extern "C" {
 }
 
 namespace workernode {
-
-namespace {
-
-// NodeService 服务实现：服务间 RPC，收到请求转调 Engine::rpc_call
-class NodeServiceImpl final : public smartcampus::internal::NodeService::Service {
-public:
-    explicit NodeServiceImpl(Engine* engine) : engine_(engine) {}
-
-    grpc::Status Call(grpc::ServerContext*,
-                      const smartcampus::internal::RpcRequest* req,
-                      smartcampus::internal::RpcResponse* resp) override {
-        std::string result = engine_->rpc_call(req->method(), req->request_id(), req->payload());
-        resp->set_request_id(req->request_id());
-        resp->set_payload(result);
-        return grpc::Status::OK;
-    }
-
-private:
-    Engine* engine_;
-};
-
-}  // namespace
 
 Engine::Engine(std::string listen_addr, std::string script_dir, Context ctx, int rpc_thread_count)
     : listen_addr_(std::move(listen_addr)),
@@ -169,7 +149,7 @@ void Engine::run() {
 
     grpc::ServerBuilder builder;
     builder.AddListeningPort(listen_addr_, grpc::InsecureServerCredentials());
-    builder.RegisterService(new NodeServiceImpl(this));  // 所有权交给 grpc Server
+    builder.RegisterService(new InternalServiceImpl(this));  // 所有权交给 grpc Server
     server_ = builder.BuildAndStart();
     if (!server_) {
         throw std::runtime_error("gRPC server start failed: " + listen_addr_);

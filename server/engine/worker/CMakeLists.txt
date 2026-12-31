@@ -5,7 +5,9 @@ add_executable(worker
     binder/binder.cpp
     binder/json_module.cpp
     binder/log_module.cpp
-    binder/rpc_module.cpp)
+    binder/rpc_module.cpp
+    binder/db_module.cpp
+    rpc/internal_service_impl.cpp)
 
 target_include_directories(worker PRIVATE .)
 

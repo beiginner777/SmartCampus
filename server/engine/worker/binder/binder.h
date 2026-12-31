@@ -13,6 +13,7 @@ Context* get_context(lua_State* L);
 void register_log_module(lua_State* L);
 void register_json_module(lua_State* L);
 void register_rpc_module(lua_State* L);
+void register_db_module(lua_State* L);
 
 // 把所有能力模块绑定到 Lua
 void bind_all(lua_State* L, Context& ctx);
