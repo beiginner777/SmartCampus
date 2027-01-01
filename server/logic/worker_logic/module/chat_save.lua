@@ -8,7 +8,8 @@ local function on_save_chat_msg(args)
         tonumber(args.recv_id),
         args.content,
         tonumber(args.message_type) or 0,
-        args.client_msg_id or ""
+        args.client_msg_id or "",
+        tonumber(args.created_at) or 0
     )
     if ok then
         return {code = 0}

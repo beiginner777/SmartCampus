@@ -14,7 +14,7 @@ namespace mainnode {
 
 namespace {
 
-// user.find_by_name(username) -> record{id,password_hash,nickname,role,tags} | nil | nil, err
+// user.find_by_name(username) -> record{id,password_hash,nickname,role,tags,icon} | nil | nil, err
 int lua_user_find_by_name(lua_State* L) {
     Context* ctx = get_context(L);
     if (!ctx || !ctx->pg) {
@@ -26,7 +26,7 @@ int lua_user_find_by_name(lua_State* L) {
     try {
         auto conn = ctx->pg->acquire();
         auto res = conn.query(
-            "SELECT id, password_hash, nickname, role, tags FROM users WHERE username=$1",
+            "SELECT id, password_hash, nickname, role, tags, icon FROM users WHERE username=$1",
             {username});
         if (res.rows() == 0) {
             lua_pushnil(L);
@@ -43,6 +43,8 @@ int lua_user_find_by_name(lua_State* L) {
         lua_setfield(L, -2, "role");
         lua_pushstring(L, res.value(0, 4));
         lua_setfield(L, -2, "tags");
+        lua_pushstring(L, res.value(0, 5));
+        lua_setfield(L, -2, "icon");
         return 1;
     } catch (const std::exception& e) {
         lua_pushnil(L);

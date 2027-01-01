@@ -25,7 +25,7 @@ const DownstreamProtocol kDownstreamProtocols[] = {
     {0x8999, "c_test_resp", false},         // 测试协议（按 conn_id）
     {0x8020, "c_chat_send_resp", false},    // 发消息 ACK（按 conn_id）
     {0x8021, "c_chat_message_push", true},  // 消息推送（按 uid）
-    {0x8023, "c_chat_history_resp", true}, // 历史响应（按 conn_id）
+    {0x8022, "c_chat_history_resp", true}, // 历史响应（按 uid）
 };
 
 // for_caller.c_xxx：发送闭包（msg_type + by_uid 作为 upvalue 固定）
