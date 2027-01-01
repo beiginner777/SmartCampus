@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -30,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,7 +60,12 @@ import kotlin.math.floor
  * 地图主界面（M2）：登录后展示地图 + 附近用户头像（缩放聚合）+ 搜索高亮，持续定位并周期上报坐标。
  */
 @Composable
-fun MapScreen(session: Session, viewModel: MapViewModel, modifier: Modifier = Modifier) {
+fun MapScreen(
+    session: Session,
+    viewModel: MapViewModel,
+    modifier: Modifier = Modifier,
+    onOpenChat: (uid: Long, nickname: String) -> Unit = { _, _ -> },
+) {
     val gatewayState by viewModel.gatewayState.collectAsState()
     val presence by viewModel.presence.collectAsState()
     val myLocation by viewModel.myLocation.collectAsState()
@@ -101,7 +108,9 @@ fun MapScreen(session: Session, viewModel: MapViewModel, modifier: Modifier = Mo
         }
     }
 
-    // 拿到 AMap 后配置一次 + 监听缩放
+    // 拿到 AMap 后配置一次 + 监听缩放 + 点击气泡跳聊天
+    val currentOnOpenChat by rememberUpdatedState(onOpenChat)
+    val currentPresence by rememberUpdatedState(presence)
     LaunchedEffect(mapView) {
         val map = mapView.map ?: return@LaunchedEffect
         aMap = map
@@ -119,6 +128,17 @@ fun MapScreen(session: Session, viewModel: MapViewModel, modifier: Modifier = Mo
                 zoom = position.zoom
             }
         })
+        // 点击气泡 marker 跳聊天（气泡 marker 通过 setObject 存了 from_uid）
+        map.setOnMarkerClickListener { marker ->
+            val uid = marker.getObject() as? Long
+            if (uid != null && uid != session.uid) {
+                val nickname = currentPresence[uid]?.nickname ?: ""
+                currentOnOpenChat(uid, nickname)
+                true
+            } else {
+                false
+            }
+        }
     }
 
     // 「自己」头像 marker：跟随定位显示；首次定位自动居中一次（不受精度影响），之后只跟随位置更新
@@ -131,7 +151,7 @@ fun MapScreen(session: Session, viewModel: MapViewModel, modifier: Modifier = Mo
         val existing = selfMarker
         if (existing == null) {
             val selfAvatar = circleBitmap(
-                BitmapFactory.decodeResource(context.resources, R.drawable.avatar_self),
+                BitmapFactory.decodeResource(context.resources, R.drawable.jerry),
                 48
             )
             selfMarker = map.addMarker(
@@ -203,7 +223,7 @@ fun MapScreen(session: Session, viewModel: MapViewModel, modifier: Modifier = Mo
                         .position(pos)
                         .anchor(0.5f, 1.6f)  // 气泡图标锚点下移，出现在头像上方
                         .icon(BitmapDescriptorFactory.fromBitmap(bubbleBitmap(bubble.content)))
-                )
+                ).also { it.setObject(uid) }  // 存 uid 供点击跳聊天
             )
         }
     }
@@ -273,8 +293,8 @@ fun MapScreen(session: Session, viewModel: MapViewModel, modifier: Modifier = Mo
     if (showPostDialog) {
         PostDialog(
             onDismiss = { showPostDialog = false },
-            onSend = { content, tags ->
-                viewModel.sendPost(content, tags)
+            onSend = { content, tags, btype ->
+                viewModel.sendPost(content, tags, btype)
                 showPostDialog = false
             },
         )
@@ -409,14 +429,15 @@ private fun bubbleBitmap(content: String): Bitmap {
     return bmp
 }
 
-/** 发布气泡输入弹窗：消息内容 + 标签（逗号分隔） */
+/** 发布广播输入弹窗：消息内容 + 标签（逗号分隔）+ 广播类型 */
 @Composable
 private fun PostDialog(
     onDismiss: () -> Unit,
-    onSend: (content: String, tags: List<String>) -> Unit,
+    onSend: (content: String, tags: List<String>, btype: Int) -> Unit,
 ) {
     var content by remember { mutableStateOf("") }
     var tags by remember { mutableStateOf("") }
+    var btype by remember { mutableStateOf(0) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("发布状态") },
@@ -434,13 +455,25 @@ private fun PostDialog(
                     modifier = Modifier.fillMaxWidth(),
                     label = { Text("标签（逗号分隔，如：带饭,篮球）") },
                 )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = btype == 0,
+                        onClick = { btype = 0 },
+                        label = { Text("邻近广播") },
+                    )
+                    FilterChip(
+                        selected = btype == 1,
+                        onClick = { btype = 1 },
+                        label = { Text("区域广播") },
+                    )
+                }
             }
         },
         confirmButton = {
             TextButton(
                 onClick = {
                     val tagList = tags.split(',', '，').map { it.trim() }.filter { it.isNotEmpty() }
-                    onSend(content.trim(), tagList)
+                    onSend(content.trim(), tagList, btype)
                 },
                 enabled = content.isNotBlank(),
             ) { Text("发送") }

@@ -4,9 +4,11 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.smartcampus.data.AuthRepository
+import com.example.smartcampus.data.PostCache
 import com.example.smartcampus.data.Session
 import com.example.smartcampus.data.SettingsRepository
 import com.example.smartcampus.network.dto.NearbyUser
+import com.example.smartcampus.network.dto.PostReportReq
 import com.example.smartcampus.di.AppContainer
 import com.example.smartcampus.location.LocationManager
 import com.example.smartcampus.location.LocationPoint
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import java.util.UUID
 
 /** 一条气泡：uid 对应的头像旁显示内容，3s 后自动消失 */
 data class Bubble(val content: String, val tags: List<String>)
@@ -34,6 +37,7 @@ class MapViewModel(
     private val authRepository: AuthRepository,
     private val settingsRepository: SettingsRepository,
     private val locationManager: LocationManager,
+    private val postCache: PostCache,
 ) : ViewModel() {
 
     /** 会话层状态 */
@@ -74,7 +78,7 @@ class MapViewModel(
             }
         }
         viewModelScope.launch {
-            gatewayClient.broadcasts.collect { b -> showBubble(b.uid, Bubble(b.content, b.tags)) }
+            gatewayClient.broadcasts.collect { b -> showBubble(b.fromUid, Bubble(b.content, b.tags)) }
         }
         viewModelScope.launch {
             gatewayClient.postResults.collect { resp ->
@@ -125,14 +129,17 @@ class MapViewModel(
         _kickMessage.value = null
     }
 
-    /** 发布气泡（带当前坐标）；发布后自己的头像旁也显示 3s */
-    fun sendPost(content: String, tags: List<String>) {
+    /** 发布广播（带当前坐标 + btype）；缓存 client_bc_id 供广播页 ACK 后展示，并让自己的头像旁显示 3s */
+    fun sendPost(content: String, tags: List<String>, btype: Int) {
         val loc = _myLocation.value
         if (loc == null) {
             _postResultMessage.value = "定位未就绪，稍后再试"
             return
         }
-        gatewayClient.sendPost(content, tags, loc.latLng.longitude, loc.latLng.latitude)
+        val clientBcId = UUID.randomUUID().toString()
+        val req = PostReportReq(clientBcId, content, tags, loc.latLng.longitude, loc.latLng.latitude, btype)
+        postCache.put(clientBcId, req)
+        gatewayClient.sendPost(req)
         showBubble(selfUid, Bubble(content, tags))
     }
 
@@ -160,6 +167,7 @@ class MapViewModel(
                         container.authRepository,
                         container.settingsRepository,
                         container.locationManager,
+                        container.postCache,
                     ) as T
             }
     }

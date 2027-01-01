@@ -3,7 +3,9 @@ package com.example.smartcampus.di
 import android.content.Context
 import com.example.smartcampus.network.AuthApi
 import com.example.smartcampus.data.AuthRepository
+import com.example.smartcampus.data.PostCache
 import com.example.smartcampus.data.SettingsRepository
+import com.example.smartcampus.data.UserDirectory
 import com.example.smartcampus.location.LocationManager
 import com.example.smartcampus.network.GatewayClient
 import com.example.smartcampus.network.TcpClient
@@ -34,4 +36,6 @@ class AppContainer(context: Context) {
     val tcpClient: TcpClient = TcpClient(applicationScope)
     val gatewayClient: GatewayClient = GatewayClient(tcpClient, json, applicationScope)
     val locationManager: LocationManager = LocationManager(context)
+    val userDirectory: UserDirectory = UserDirectory()
+    val postCache: PostCache = PostCache()
 }
