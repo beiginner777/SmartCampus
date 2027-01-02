@@ -7,6 +7,7 @@ add_executable(worker
     binder/log_module.cpp
     binder/rpc_module.cpp
     binder/db_module.cpp
+    binder/timer_module.cpp
     rpc/internal_service_impl.cpp)
 
 target_include_directories(worker PRIVATE .)

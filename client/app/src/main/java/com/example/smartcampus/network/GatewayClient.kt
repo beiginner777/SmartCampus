@@ -1,5 +1,6 @@
 package com.example.smartcampus.network
 
+import android.util.Log
 import com.example.smartcampus.network.dto.ApiResponse
 import com.example.smartcampus.network.dto.AuthRequest
 import com.example.smartcampus.network.dto.AuthResponse
@@ -33,8 +34,6 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.serialization.decodeFromString
-import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
 /** 会话层状态机 */
@@ -212,6 +211,7 @@ class GatewayClient(
     }
 
     private fun onDisconnected(reason: String) {
+        Log.w("GatewayClient::onDisconnected","断开连接，present清空")
         stopHeartbeat()
         authTimeoutJob?.cancel()
         _presence.value = emptyMap()  // 断线清空附近用户，重连后由 POSITION_REPORT_RESP 重建
@@ -299,21 +299,29 @@ class GatewayClient(
     private fun handlePositionResp(pkt: Packet) {
         val resp = decodeOrNull<PositionReportResp>(pkt.body) ?: return
         if (resp.code != 0) return
-        _presence.value = resp.nearby.associateBy { it.uid }
+        Log.w("GatewayClient","收到位置上报的ACK")
+        // nearby：当前格子的全量用户（首次上报初始化 + 进入新格子更新缓存）
+        if(!resp.nearby.isEmpty()) {
+            Log.w("GatewayClient","首次进入格子/进入新格子，更新present缓存")
+            _presence.value = resp.nearby.associateBy { it.uid }
+        }
     }
 
     private fun handleUserEnter(pkt: Packet) {
         val u = decodeOrNull<UserEnter>(pkt.body) ?: return
-        _presence.update { it + (u.uid to NearbyUser(u.uid, u.lng, u.lat, u.nickname)) }
+        Log.w("GatewayClient","有新用户进入当前格子")
+        _presence.update { it + (u.uid to NearbyUser(u.uid, u.lng, u.lat, u.nickname, u.icon)) }
     }
 
     private fun handleUserLeave(pkt: Packet) {
         val u = decodeOrNull<UserLeave>(pkt.body) ?: return
+        Log.w("GatewayClient","有用户离开当前格子")
         _presence.update { it - u.uid }
     }
 
     private fun handlePositionUpdate(pkt: Packet) {
         val u = decodeOrNull<PositionUpdate>(pkt.body) ?: return
+        Log.w("GatewayClient","当前格子有用户在移动")
         _presence.update { map ->
             val existing = map[u.uid] ?: return@update map
             map + (u.uid to existing.copy(lng = u.lng, lat = u.lat))

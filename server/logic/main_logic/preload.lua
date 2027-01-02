@@ -2,10 +2,14 @@
 
 for_maker = {}   -- 协议（msg_type 或 HTTP path）→ handler（for_caller 由引擎注册）
 
+UPDATE_LIST_PATH = "logic/main_logic/update_list.lua"  -- 本节点热更新清单
+
 -- 基础能力：模块化加载 + 热更新
 base = {
     "logic/base/import.lua",
     "logic/base/hotfix.lua",
+    "logic/base/cb_mgr.lua",
+    "logic/base/call_out.lua",
     "logic/main_logic/global.lua"
 }
 

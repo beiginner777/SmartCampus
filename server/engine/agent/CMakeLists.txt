@@ -7,6 +7,8 @@ add_executable(agent
     binder/log_module.cpp
     binder/pos_module.cpp
     binder/json_module.cpp
+    binder/db_module.cpp
+    binder/timer_module.cpp
     rpc/gateway_client.cpp)
 
 target_include_directories(agent PRIVATE . rpc)

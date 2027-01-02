@@ -1,11 +1,8 @@
 package com.example.smartcampus.ui.map
 
 import android.graphics.Bitmap
-import android.graphics.BitmapFactory
 import android.graphics.Canvas
 import android.graphics.Paint
-import android.graphics.PorterDuff
-import android.graphics.PorterDuffXfermode
 import android.graphics.RectF
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
@@ -50,10 +47,10 @@ import com.amap.api.maps.model.CameraPosition
 import com.amap.api.maps.model.LatLng
 import com.amap.api.maps.model.Marker
 import com.amap.api.maps.model.MarkerOptions
-import com.example.smartcampus.R
 import com.example.smartcampus.data.Session
 import com.example.smartcampus.network.dto.NearbyUser
 import com.example.smartcampus.network.GatewayState
+import com.example.smartcampus.ui.common.loadAvatarBitmap
 import kotlin.math.floor
 
 /**
@@ -132,11 +129,14 @@ fun MapScreen(
         map.setOnMarkerClickListener { marker ->
             val uid = marker.getObject() as? Long
             if (uid != null && uid != session.uid) {
+                // 气泡 marker → 跳聊天
                 val nickname = currentPresence[uid]?.nickname ?: ""
                 currentOnOpenChat(uid, nickname)
                 true
             } else {
-                false
+                // 头像/聚合/自己 marker → 首次点击显示名字，再次点击隐藏（toggle）
+                if (marker.isInfoWindowShown) marker.hideInfoWindow() else marker.showInfoWindow()
+                true
             }
         }
     }
@@ -150,10 +150,7 @@ fun MapScreen(
         val loc = point.latLng
         val existing = selfMarker
         if (existing == null) {
-            val selfAvatar = circleBitmap(
-                BitmapFactory.decodeResource(context.resources, R.drawable.jerry),
-                48
-            )
+            val selfAvatar = loadAvatarBitmap(context, "jerry", session.nickname, 48)
             selfMarker = map.addMarker(
                 MarkerOptions()
                     .position(loc)
@@ -171,6 +168,7 @@ fun MapScreen(
     }
 
     // 搜索：按昵称模糊匹配附近用户
+    // TODO(bug 待解决)：contains 区分大小写、只取第一个匹配、聚焦后不跟随目标移动
     val searchResult = remember(searchText, presence) {
         if (searchText.isBlank()) null
         else presence.values.firstOrNull { it.nickname.contains(searchText.trim()) }
@@ -191,8 +189,8 @@ fun MapScreen(
         clusterItems(presence.values.toList(), zoom.toFloat()).forEach { item ->
             val icon = when {
                 item.count > 1 -> BitmapDescriptorFactory.fromBitmap(clusterBitmap(item.count, 56))
-                item.uid == highlightUid -> BitmapDescriptorFactory.fromBitmap(avatarBitmap(item.nickname, 64))
-                else -> BitmapDescriptorFactory.fromBitmap(avatarBitmap(item.nickname, 48))
+                item.uid == highlightUid -> BitmapDescriptorFactory.fromBitmap(loadAvatarBitmap(context, item.icon, item.nickname, 64))
+                else -> BitmapDescriptorFactory.fromBitmap(loadAvatarBitmap(context, item.icon, item.nickname, 48))
             }
             markers.add(
                 map.addMarker(
@@ -319,6 +317,7 @@ private data class ClusterItem(
     val lng: Double,
     val nickname: String,
     val uid: Long,
+    val icon: String = "",
 )
 
 /** 按缩放级别做网格聚合：缩放越高网格越细，聚合越少 */
@@ -332,7 +331,7 @@ private fun clusterItems(users: List<NearbyUser>, zoom: Float): List<ClusterItem
     }.values.map { members ->
         if (members.size == 1) {
             val u = members[0]
-            ClusterItem(1, u.lat, u.lng, u.nickname, u.uid)
+            ClusterItem(1, u.lat, u.lng, u.nickname, u.uid, u.icon)
         } else {
             ClusterItem(
                 count = members.size,
@@ -340,6 +339,7 @@ private fun clusterItems(users: List<NearbyUser>, zoom: Float): List<ClusterItem
                 lng = members.map { it.lng }.average(),
                 nickname = "",
                 uid = -1,
+                icon = "",
             )
         }
     }
@@ -350,35 +350,6 @@ private fun gridSizeForZoom(zoom: Float): Double {
     val level = zoom.toDouble()
     val exp = 17.0 - level
     return 0.0005 * Math.pow(2.0, exp)
-}
-
-/** 把图片缩放并裁剪成圆形（用于头像） */
-private fun circleBitmap(src: Bitmap, size: Int): Bitmap {
-    val scaled = Bitmap.createScaledBitmap(src, size, size, true)
-    val out = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(out)
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    canvas.drawCircle(size / 2f, size / 2f, size / 2f, paint)
-    paint.xfermode = PorterDuffXfermode(PorterDuff.Mode.SRC_IN)
-    canvas.drawBitmap(scaled, 0f, 0f, paint)
-    return out
-}
-
-/** 用昵称生成一个圆形头像（背景色取昵称哈希，中央显示首字符） */
-private fun avatarBitmap(nickname: String, sizePx: Int): Bitmap {
-    val bmp = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
-    val canvas = Canvas(bmp)
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-    paint.color = (nickname.hashCode() and 0xFFFFFF) or -0x1000000
-    canvas.drawCircle(sizePx / 2f, sizePx / 2f, sizePx / 2f, paint)
-    val initial = if (nickname.isNotEmpty()) nickname.substring(0, 1) else "?"
-    paint.color = android.graphics.Color.WHITE
-    paint.textSize = sizePx * 0.5f
-    paint.textAlign = Paint.Align.CENTER
-    val fm = paint.fontMetrics
-    val baseline = sizePx / 2f - (fm.ascent + fm.descent) / 2f
-    canvas.drawText(initial, sizePx / 2f, baseline, paint)
-    return bmp
 }
 
 /** 聚合簇：半透明蓝色圆点 + 人数 */

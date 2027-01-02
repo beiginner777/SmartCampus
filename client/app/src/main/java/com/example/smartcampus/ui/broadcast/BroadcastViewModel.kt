@@ -58,7 +58,7 @@ class BroadcastViewModel(
     /** 拉附近近期广播历史 */
     fun refresh() {
         val loc = locationManager.lastLocation.value ?: return
-        // TODO(联调)：拉取广播消息历史的请求-回包（POST_LIST_REQ/RESP）待与服务端联调
+        // TODO：拉取广播消息历史（POST_LIST_REQ/RESP），留到后续与本地持久化一起实现
         gatewayClient.requestPostList(loc.latLng.longitude, loc.latLng.latitude)
     }
 

@@ -2,9 +2,13 @@
 
 rpc_maker = {}   -- method → handler（服务间 RPC 分发，业务模块 __init__ 里注册）
 
+UPDATE_LIST_PATH = "logic/worker_logic/update_list.lua"  -- 本节点热更新清单
+
 base = {
     "logic/base/import.lua",
     "logic/base/hotfix.lua",
+    "logic/base/cb_mgr.lua",
+    "logic/base/call_out.lua",
     "logic/worker_logic/global.lua"
 }
 

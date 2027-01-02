@@ -65,10 +65,10 @@ class ChatViewModel(
         viewModelScope.launch {
             gatewayClient.chatSendResult.collect { resp -> onSendAck(resp) }
         }
-        // 附近用户 presence 填充昵称目录（后续换成格子用户目录接口，见 UserDirectory TODO）
+        // 附近用户 presence（nearby 全量 + USER_ENTER 增量，均带 nickname+icon）填充用户目录
         viewModelScope.launch {
             gatewayClient.presence.collect { map ->
-                map.forEach { (uid, user) -> userDirectory.put(uid, user.nickname) }
+                map.forEach { (uid, user) -> userDirectory.put(uid, user.nickname, user.icon) }
             }
         }
     }
@@ -82,7 +82,7 @@ class ChatViewModel(
     fun openConversation(peerUid: Long, nickname: String = "", icon: String = "") {
         _activePeer.value = peerUid
         userDirectory.put(peerUid, nickname, icon)
-        // TODO(联调)：拉取聊天消息历史的请求-回包（CHAT_HISTORY_REQ/RESP）待与服务端联调
+        // TODO：拉取聊天消息历史（CHAT_HISTORY_REQ/RESP），留到后续与本地持久化一起实现
         gatewayClient.requestChatHistory(peerUid)
         _unread.update { it - peerUid }  // 进入会话，清未读
     }

@@ -11,6 +11,7 @@ add_executable(main
     binder/json_module.cpp
     binder/rpc_module.cpp
     binder/chat_module.cpp
+    binder/timer_module.cpp
     rpc/gateway_client.cpp
     rpc/main_service_impl.cpp
     rpc/internal_service_impl.cpp)
