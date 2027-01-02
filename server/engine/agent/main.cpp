@@ -1,6 +1,7 @@
 #include "config.h"
 #include "engine.h"
 #include "logger.h"
+#include "pg_pool.h"
 #include "redis_pool.h"
 #include "gateway_client.h"
 
@@ -14,6 +15,7 @@
 
 using common::Config;
 using common::Logger;
+using common::PgPool;
 using common::RedisPool;
 using agentnode::Context;
 using agentnode::Engine;
@@ -57,6 +59,17 @@ int main(int argc, char* argv[]) {
     }
 
     try {
+        // PostgreSQL 连接池（查用户信息 nickname/icon）
+        PgPool::Options pg_opt;
+        pg_opt.host = cfg.postgres.host;
+        pg_opt.port = cfg.postgres.port;
+        pg_opt.user = cfg.postgres.user;
+        pg_opt.password = cfg.postgres.password;
+        pg_opt.database = cfg.postgres.database;
+        pg_opt.pool_size = cfg.postgres.pool_size;
+        PgPool pg(pg_opt);
+        LOG_INFO("PostgreSQL {}", pg.is_available() ? "已连接" : "不可用");
+
         // Redis 连接池（坐标 + 九宫格索引）
         RedisPool::Options redis_opt;
         redis_opt.host = cfg.redis.host;
@@ -72,6 +85,7 @@ int main(int argc, char* argv[]) {
         GatewayClient rpc(gate_grpc_addr);
 
         Context ctx;
+        ctx.pg = &pg;
         ctx.redis = &redis;
         ctx.rpc = &rpc;
 
