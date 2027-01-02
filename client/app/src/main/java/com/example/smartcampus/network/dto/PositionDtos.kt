@@ -18,11 +18,13 @@ data class NearbyUser(
     val lng: Double,
     val lat: Double,
     val nickname: String = "",
+    val icon: String = "",
 )
 
 @Serializable
 data class PositionReportResp(
     val code: Int = -1,
+    val message: String = "",
     val nearby: List<NearbyUser> = emptyList(),
 )
 
@@ -32,6 +34,7 @@ data class UserEnter(
     val lng: Double,
     val lat: Double,
     val nickname: String = "",
+    val icon: String = "",
 )
 
 @Serializable

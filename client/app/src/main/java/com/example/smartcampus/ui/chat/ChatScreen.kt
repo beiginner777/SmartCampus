@@ -36,15 +36,14 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.smartcampus.network.dto.ChatMessage
+import com.example.smartcampus.ui.common.loadAvatarBitmap
 
 /**
  * 单聊窗口：顶栏（返回 + 昵称）+ 消息列表（含头像）+ 输入发送。
@@ -182,43 +181,13 @@ private fun BubbleContent(msg: ChatMessage, isMine: Boolean) {
 @Composable
 fun CircularAvatar(icon: String, nickname: String, size: Dp = 36.dp) {
     val context = LocalContext.current
-    val drawableId = remember(icon) { resolveDrawableId(context, icon) }
-    val bitmap = remember(drawableId) {
-        if (drawableId != 0) BitmapFactory.decodeResource(context.resources, drawableId) else null
+    val sizePx = with(LocalDensity.current) { size.roundToPx() }
+    val bitmap = remember(icon, nickname, sizePx) {
+        loadAvatarBitmap(context, icon, nickname, sizePx)
     }
-    if (bitmap != null) {
-        Image(
-            bitmap = bitmap.asImageBitmap(),
-            contentDescription = "头像",
-            modifier = Modifier
-                .size(size)
-                .clip(CircleShape),
-            contentScale = ContentScale.Crop,
-        )
-    } else {
-        val color = Color((nickname.hashCode() and 0xFFFFFF) or 0xFF000000.toInt())
-        Box(
-            modifier = Modifier
-                .size(size)
-                .clip(CircleShape)
-                .background(color),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                text = if (nickname.isNotEmpty()) nickname.substring(0, 1) else "?",
-                color = Color.White,
-                style = MaterialTheme.typography.titleSmall,
-            )
-        }
-    }
-}
-
-/** 解析 drawable id：icon 优先，找不到回落 default，仍找不到返回 0 */
-private fun resolveDrawableId(context: Context, iconName: String): Int {
-    if (iconName.isNotBlank()) {
-        val base = iconName.substringBeforeLast('.')
-        val id = context.resources.getIdentifier(base, "drawable", context.packageName)
-        if (id != 0) return id
-    }
-    return context.resources.getIdentifier("default_avatar", "drawable", context.packageName)
+    Image(
+        bitmap = bitmap.asImageBitmap(),
+        contentDescription = "头像",
+        modifier = Modifier.size(size),
+    )
 }

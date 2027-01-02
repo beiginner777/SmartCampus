@@ -16,8 +16,7 @@ data class UserInfo(
  *
  * 当前来源：附近用户 presence + 气泡广播（增量写入）。
  *
- * TODO(预留)：用户第一次进入新格子时，向 server 请求所在格子的所有用户信息（nickname + icon），
- *            统一写到这里；同时接收服务端推送的 uid-nickname-icon 广播（该功能服务端 / 客户端均未实现）。
+ * collect GatewayClient.present 更新 UserDirectory
  */
 class UserDirectory {
 
