@@ -195,6 +195,45 @@ int lua_pos_nearby_count(lua_State* L) {
     return 1;
 }
 
+// pos.nearby_users(uid) -> {{uid,lat,lng},...}（只查询，不改变索引）
+int lua_pos_nearby_users(lua_State* L) {
+    Context* ctx = get_context(L);
+    if (!ctx || !ctx->redis) {
+        lua_newtable(L);
+        return 1;
+    }
+    uint32_t uid = static_cast<uint32_t>(luaL_checkinteger(L, 1));
+    common::RedisPool* redis = ctx->redis;
+
+    auto cell_str = redis->get(uid_cell_key(uid));
+    if (!cell_str) {
+        lua_newtable(L);
+        return 1;
+    }
+    int64_t cell = std::stoll(*cell_str);
+    auto neighbors = query_neighbor_uids(redis, cell, uid);
+    push_uids(L, redis, neighbors);
+    return 1;
+}
+
+// pos.nearby_users_by_coord(lat, lng, exclude_uid) -> {{uid,lat,lng},...}（按坐标查附近，只查询）
+int lua_pos_nearby_users_by_coord(lua_State* L) {
+    Context* ctx = get_context(L);
+    if (!ctx || !ctx->redis) {
+        lua_newtable(L);
+        return 1;
+    }
+    double lat = luaL_checknumber(L, 1);
+    double lng = luaL_checknumber(L, 2);
+    uint32_t exclude = static_cast<uint32_t>(luaL_optinteger(L, 3, 0));
+    common::RedisPool* redis = ctx->redis;
+
+    int64_t center = common::grid_key(lat, lng);
+    auto neighbors = query_neighbor_uids(redis, center, exclude);
+    push_uids(L, redis, neighbors);
+    return 1;
+}
+
 }  // namespace
 
 void register_pos_module(lua_State* L) {
@@ -205,6 +244,10 @@ void register_pos_module(lua_State* L) {
     lua_setfield(L, -2, "remove");
     lua_pushcfunction(L, lua_pos_nearby_count);
     lua_setfield(L, -2, "nearby_count");
+    lua_pushcfunction(L, lua_pos_nearby_users);
+    lua_setfield(L, -2, "nearby_users");
+    lua_pushcfunction(L, lua_pos_nearby_users_by_coord);
+    lua_setfield(L, -2, "nearby_users_by_coord");
     lua_setglobal(L, "pos");
 }
 

@@ -3,11 +3,21 @@ package com.example.smartcampus.network
 import com.example.smartcampus.network.dto.ApiResponse
 import com.example.smartcampus.network.dto.AuthRequest
 import com.example.smartcampus.network.dto.AuthResponse
+import com.example.smartcampus.network.dto.ChatHistoryReq
+import com.example.smartcampus.network.dto.ChatHistoryResp
+import com.example.smartcampus.network.dto.ChatRecv
+import com.example.smartcampus.network.dto.ChatSendReq
+import com.example.smartcampus.network.dto.ChatSendResp
 import com.example.smartcampus.network.dto.KickNotify
 import com.example.smartcampus.network.dto.NearbyUser
 import com.example.smartcampus.network.dto.PositionReportReq
 import com.example.smartcampus.network.dto.PositionReportResp
 import com.example.smartcampus.network.dto.PositionUpdate
+import com.example.smartcampus.network.dto.PostBroadcast
+import com.example.smartcampus.network.dto.PostListReq
+import com.example.smartcampus.network.dto.PostListResp
+import com.example.smartcampus.network.dto.PostReportReq
+import com.example.smartcampus.network.dto.PostResp
 import com.example.smartcampus.network.dto.UserEnter
 import com.example.smartcampus.network.dto.UserLeave
 import com.example.smartcampus.network.protocol.MsgType
@@ -70,6 +80,30 @@ class GatewayClient(
     private val _presence = MutableStateFlow<Map<Long, NearbyUser>>(emptyMap())
     val presence: StateFlow<Map<Long, NearbyUser>> = _presence.asStateFlow()
 
+    /** 收到的气泡广播（一次性事件，供地图显示 3s） */
+    private val _broadcasts = MutableSharedFlow<PostBroadcast>(extraBufferCapacity = 64)
+    val broadcasts: SharedFlow<PostBroadcast> = _broadcasts.asSharedFlow()
+
+    /** 发布气泡结果（发送成功/失败，一次性事件） */
+    private val _postResults = MutableSharedFlow<PostResp>(extraBufferCapacity = 16)
+    val postResults: SharedFlow<PostResp> = _postResults.asSharedFlow()
+
+    /** 附近气泡历史（POST_LIST_RESP 响应，一次性事件） */
+    private val _postList = MutableSharedFlow<PostListResp>(extraBufferCapacity = 16)
+    val postList: SharedFlow<PostListResp> = _postList.asSharedFlow()
+
+    /** 收到单聊消息（CHAT_RECV 推送，一次性事件） */
+    private val _chatRecv = MutableSharedFlow<ChatRecv>(extraBufferCapacity = 64)
+    val chatRecv: SharedFlow<ChatRecv> = _chatRecv.asSharedFlow()
+
+    /** 单聊历史（CHAT_HISTORY_RESP 响应，一次性事件） */
+    private val _chatHistory = MutableSharedFlow<ChatHistoryResp>(extraBufferCapacity = 16)
+    val chatHistory: SharedFlow<ChatHistoryResp> = _chatHistory.asSharedFlow()
+
+    /** 单聊发送 ACK（CHAT_SEND_RESP，一次性事件） */
+    private val _chatSendResult = MutableSharedFlow<ChatSendResp>(extraBufferCapacity = 16)
+    val chatSendResult: SharedFlow<ChatSendResp> = _chatSendResult.asSharedFlow()
+
     private var host = ""
     private var port = 0
     private var token = ""
@@ -116,6 +150,34 @@ class GatewayClient(
         if (_state.value != GatewayState.Authed) return
         val body = json.encodeToString(PositionReportReq(lng, lat)).toByteArray(Charsets.UTF_8)
         tcpClient.send(MsgType.POSITION_REPORT_REQ, body)
+    }
+
+    /** 发布广播（仅鉴权成功后才发） */
+    fun sendPost(req: PostReportReq) {
+        if (_state.value != GatewayState.Authed) return
+        val body = json.encodeToString(req).toByteArray(Charsets.UTF_8)
+        tcpClient.send(MsgType.POST_REQ, body)
+    }
+
+    /** 拉附近气泡历史（仅鉴权成功后才发） */
+    fun requestPostList(lng: Double, lat: Double) {
+        if (_state.value != GatewayState.Authed) return
+        val body = json.encodeToString(PostListReq(lng, lat)).toByteArray(Charsets.UTF_8)
+        tcpClient.send(MsgType.POST_LIST_REQ, body)
+    }
+
+    /** 发送单聊消息（仅鉴权成功后才发） */
+    fun sendChatMsg(toUid: Long, threadId: Long, clientMsgId: String, content: String, msgType: Int = 0) {
+        if (_state.value != GatewayState.Authed) return
+        val body = json.encodeToString(ChatSendReq(toUid, threadId, clientMsgId, content, msgType)).toByteArray(Charsets.UTF_8)
+        tcpClient.send(MsgType.CHAT_SEND_REQ, body)
+    }
+
+    /** 拉单聊历史/离线消息（仅鉴权成功后才发） */
+    fun requestChatHistory(toUid: Long) {
+        if (_state.value != GatewayState.Authed) return
+        val body = json.encodeToString(ChatHistoryReq(toUid)).toByteArray(Charsets.UTF_8)
+        tcpClient.send(MsgType.CHAT_HISTORY_REQ, body)
     }
 
     private fun observeTransport() {
@@ -167,6 +229,7 @@ class GatewayClient(
                 _state.value = GatewayState.Connecting
                 tcpClient.connect(host, port)
             }
+
         }
     }
 
@@ -181,6 +244,12 @@ class GatewayClient(
             MsgType.USER_ENTER -> handleUserEnter(pkt)
             MsgType.USER_LEAVE -> handleUserLeave(pkt)
             MsgType.POSITION_UPDATE -> handlePositionUpdate(pkt)
+            MsgType.POST_RESP -> handlePostResp(pkt)
+            MsgType.POST_BROADCAST -> handlePostBroadcast(pkt)
+            MsgType.POST_LIST_RESP -> handlePostListResp(pkt)
+            MsgType.CHAT_SEND_RESP -> handleChatSendResp(pkt)
+            MsgType.CHAT_RECV -> handleChatRecv(pkt)
+            MsgType.CHAT_HISTORY_RESP -> handleChatHistoryResp(pkt)
             else -> Unit
         }
     }
@@ -249,6 +318,36 @@ class GatewayClient(
             val existing = map[u.uid] ?: return@update map
             map + (u.uid to existing.copy(lng = u.lng, lat = u.lat))
         }
+    }
+
+    private fun handlePostResp(pkt: Packet) {
+        val resp = decodeOrNull<PostResp>(pkt.body) ?: return
+        _postResults.tryEmit(resp)
+    }
+
+    private fun handlePostBroadcast(pkt: Packet) {
+        val b = decodeOrNull<PostBroadcast>(pkt.body) ?: return
+        _broadcasts.tryEmit(b)
+    }
+
+    private fun handlePostListResp(pkt: Packet) {
+        val resp = decodeOrNull<PostListResp>(pkt.body) ?: return
+        _postList.tryEmit(resp)
+    }
+
+    private fun handleChatSendResp(pkt: Packet) {
+        val resp = decodeOrNull<ChatSendResp>(pkt.body) ?: return
+        _chatSendResult.tryEmit(resp)
+    }
+
+    private fun handleChatRecv(pkt: Packet) {
+        val m = decodeOrNull<ChatRecv>(pkt.body) ?: return
+        _chatRecv.tryEmit(m)
+    }
+
+    private fun handleChatHistoryResp(pkt: Packet) {
+        val resp = decodeOrNull<ChatHistoryResp>(pkt.body) ?: return
+        _chatHistory.tryEmit(resp)
     }
 
     private fun startHeartbeat() {

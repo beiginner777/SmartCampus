@@ -28,6 +28,8 @@ const DownstreamProtocol kDownstreamProtocols[] = {
     {0x8009, "c_user_leave", true},             // 用户离开（按 uid 广播给邻格）
     {0x8009, "c_user_leave_to", false},         // 用户离开（按 conn_id 单播给上报者，反向）
     {0x800A, "c_position_update", true},        // 位置更新（按 uid 广播）
+    {0x8023, "c_broadcast_resp", false},        // 广播响应（按 conn_id）
+    {0x8024, "c_broadcast_push", true},         // 广播推送（按 uid）
 };
 
 // for_caller.c_xxx：发送闭包（msg_type + by_uid 作为 upvalue 固定）

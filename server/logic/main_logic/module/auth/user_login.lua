@@ -24,7 +24,7 @@ local function on_login(params)
     log.info("登录成功: " .. username .. " (uid=" .. uid .. ")")
     return 0, json.encode({
         code = 0, token = token, uid = uid, username = username,
-        nickname = u.nickname, role = tonumber(u.role), tags = u.tags})
+        nickname = u.nickname, role = tonumber(u.role), tags = u.tags, icon = u.icon})
 end
 
 -- ===== 初始化：热更新时重新执行，重新注册 for_maker =====

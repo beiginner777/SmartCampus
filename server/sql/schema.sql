@@ -10,6 +10,7 @@ CREATE TABLE IF NOT EXISTS users (
     role SMALLINT NOT NULL DEFAULT 0,         -- 0=student 1=teacher 2=admin
     nickname VARCHAR(64) NOT NULL DEFAULT '',
     tags VARCHAR(255) NOT NULL DEFAULT '',
+    icon VARCHAR(255) NOT NULL DEFAULT 'jerry.jpg',  -- 用户头像唯一标识符（OSS 文件名）
     created_at TIMESTAMP NOT NULL DEFAULT now()
 );
 

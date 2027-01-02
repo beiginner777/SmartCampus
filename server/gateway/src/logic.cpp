@@ -28,8 +28,9 @@ void Logic::post_message(SessionPtr session, common::Packet pkt) {
 
 void Logic::dispatch(SessionPtr session, common::Packet pkt) {
     uint16_t mt = pkt.msg_type;
-    if (mt == static_cast<uint16_t>(common::MsgType::kPositionReportReq)) {
-        // 坐标上报 → 转发 agent
+    if (mt == static_cast<uint16_t>(common::MsgType::kPositionReportReq) ||
+        mt == static_cast<uint16_t>(common::MsgType::kBroadcastReq)) {
+        // 坐标上报 / 附近广播 → 转发 agent（位置相关软状态）
         LOG_INFO("转发消息给agent节点：{}", pkt.body.c_str());
         agent_.forward(session->remote(), session->uid(), pkt.seq, mt, pkt.body);
     } else if (mt == static_cast<uint16_t>(common::MsgType::kAuthReq) ||

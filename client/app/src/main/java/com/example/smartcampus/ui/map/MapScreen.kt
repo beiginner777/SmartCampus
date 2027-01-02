@@ -6,6 +6,8 @@ import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.PorterDuffXfermode
+import android.graphics.RectF
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +16,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
@@ -27,6 +31,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,11 +60,18 @@ import kotlin.math.floor
  * 地图主界面（M2）：登录后展示地图 + 附近用户头像（缩放聚合）+ 搜索高亮，持续定位并周期上报坐标。
  */
 @Composable
-fun MapScreen(session: Session, viewModel: MapViewModel) {
+fun MapScreen(
+    session: Session,
+    viewModel: MapViewModel,
+    modifier: Modifier = Modifier,
+    onOpenChat: (uid: Long, nickname: String) -> Unit = { _, _ -> },
+) {
     val gatewayState by viewModel.gatewayState.collectAsState()
     val presence by viewModel.presence.collectAsState()
     val myLocation by viewModel.myLocation.collectAsState()
     val kickMessage by viewModel.kickMessage.collectAsState()
+    val bubbles by viewModel.bubbles.collectAsState()
+    val postResultMessage by viewModel.postResultMessage.collectAsState()
 
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -76,6 +88,7 @@ fun MapScreen(session: Session, viewModel: MapViewModel) {
     var zoom by remember { mutableFloatStateOf(16f) }
     val zoomLevel = zoom.toInt()  // 只在整数缩放级变化时重建聚合
     var searchText by remember { mutableStateOf("") }
+    var showPostDialog by remember { mutableStateOf(false) }
 
     // 同步高德 MapView 与 Compose 宿主生命周期
     DisposableEffect(lifecycleOwner) {
@@ -95,7 +108,9 @@ fun MapScreen(session: Session, viewModel: MapViewModel) {
         }
     }
 
-    // 拿到 AMap 后配置一次 + 监听缩放
+    // 拿到 AMap 后配置一次 + 监听缩放 + 点击气泡跳聊天
+    val currentOnOpenChat by rememberUpdatedState(onOpenChat)
+    val currentPresence by rememberUpdatedState(presence)
     LaunchedEffect(mapView) {
         val map = mapView.map ?: return@LaunchedEffect
         aMap = map
@@ -113,6 +128,17 @@ fun MapScreen(session: Session, viewModel: MapViewModel) {
                 zoom = position.zoom
             }
         })
+        // 点击气泡 marker 跳聊天（气泡 marker 通过 setObject 存了 from_uid）
+        map.setOnMarkerClickListener { marker ->
+            val uid = marker.getObject() as? Long
+            if (uid != null && uid != session.uid) {
+                val nickname = currentPresence[uid]?.nickname ?: ""
+                currentOnOpenChat(uid, nickname)
+                true
+            } else {
+                false
+            }
+        }
     }
 
     // 「自己」头像 marker：跟随定位显示；首次定位自动居中一次（不受精度影响），之后只跟随位置更新
@@ -125,7 +151,7 @@ fun MapScreen(session: Session, viewModel: MapViewModel) {
         val existing = selfMarker
         if (existing == null) {
             val selfAvatar = circleBitmap(
-                BitmapFactory.decodeResource(context.resources, R.drawable.avatar_self),
+                BitmapFactory.decodeResource(context.resources, R.drawable.jerry),
                 48
             )
             selfMarker = map.addMarker(
@@ -180,6 +206,28 @@ fun MapScreen(session: Session, viewModel: MapViewModel) {
         }
     }
 
+    // 气泡渲染：uid 对应头像上方显示气泡（3s 后由 MapViewModel 移除，触发重建）
+    val bubbleMarkers = remember { mutableListOf<Marker>() }
+    LaunchedEffect(aMap, bubbles, presence, myLocation, session.uid) {
+        val map = aMap ?: return@LaunchedEffect
+        bubbleMarkers.forEach { it.remove() }
+        bubbleMarkers.clear()
+        bubbles.forEach { (uid, bubble) ->
+            val pos = when {
+                uid == session.uid -> myLocation?.latLng
+                else -> presence[uid]?.let { LatLng(it.lat, it.lng) }
+            } ?: return@forEach
+            bubbleMarkers.add(
+                map.addMarker(
+                    MarkerOptions()
+                        .position(pos)
+                        .anchor(0.5f, 1.6f)  // 气泡图标锚点下移，出现在头像上方
+                        .icon(BitmapDescriptorFactory.fromBitmap(bubbleBitmap(bubble.content)))
+                ).also { it.setObject(uid) }  // 存 uid 供点击跳聊天
+            )
+        }
+    }
+
     val (statusText, statusColor) = when (gatewayState) {
         GatewayState.Idle -> "未连接" to Color(0xFF9E9E9E)
         GatewayState.Connecting -> "连接中..." to Color(0xFFEF6C00)
@@ -190,7 +238,7 @@ fun MapScreen(session: Session, viewModel: MapViewModel) {
     val roleText = if (session.role == 1) "教师" else "学生"
     val accuracyText = myLocation?.accuracy?.let { "${it.toInt()}m" } ?: "--"
 
-    Box(Modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize()) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
 
         Surface(
@@ -223,6 +271,33 @@ fun MapScreen(session: Session, viewModel: MapViewModel) {
                 )
             }
         }
+
+        FloatingActionButton(
+            onClick = { showPostDialog = true },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(24.dp),
+        ) {
+            Text("发气泡")
+        }
+    }
+
+    // 发布结果提示（toast）
+    LaunchedEffect(postResultMessage) {
+        postResultMessage?.let { msg ->
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+            viewModel.dismissPostResult()
+        }
+    }
+
+    if (showPostDialog) {
+        PostDialog(
+            onDismiss = { showPostDialog = false },
+            onSend = { content, tags, btype ->
+                viewModel.sendPost(content, tags, btype)
+                showPostDialog = false
+            },
+        )
     }
 
     if (kickMessage != null) {
@@ -323,3 +398,88 @@ private fun clusterBitmap(count: Int, sizePx: Int): Bitmap {
 }
 
 private val DEFAULT_CENTER = LatLng(39.9042, 116.4074)
+
+/** 气泡文本位图：白底圆角 + 内容文字（用于头像上方 3s 气泡） */
+private fun bubbleBitmap(content: String): Bitmap {
+    val padding = 14
+    val textSize = 40f
+    val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        this.textSize = textSize
+        color = android.graphics.Color.BLACK
+        textAlign = Paint.Align.LEFT
+    }
+    val textWidth = textPaint.measureText(content)
+    val width = (textWidth + padding * 2).toInt().coerceAtLeast(96)
+    val height = (textSize + padding * 2).toInt()
+    val bmp = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bmp)
+    val rect = RectF(0f, 0f, width.toFloat(), height.toFloat())
+    canvas.drawRoundRect(rect, 20f, 20f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = android.graphics.Color.WHITE })
+    canvas.drawRoundRect(
+        rect, 20f, 20f,
+        Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            style = Paint.Style.STROKE
+            color = 0xFFBDBDBD.toInt()
+            strokeWidth = 2f
+        }
+    )
+    val fm = textPaint.fontMetrics
+    val baseline = height / 2f - (fm.ascent + fm.descent) / 2f
+    canvas.drawText(content, padding.toFloat(), baseline, textPaint)
+    return bmp
+}
+
+/** 发布广播输入弹窗：消息内容 + 标签（逗号分隔）+ 广播类型 */
+@Composable
+private fun PostDialog(
+    onDismiss: () -> Unit,
+    onSend: (content: String, tags: List<String>, btype: Int) -> Unit,
+) {
+    var content by remember { mutableStateOf("") }
+    var tags by remember { mutableStateOf("") }
+    var btype by remember { mutableStateOf(0) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("发布状态") },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = content,
+                    onValueChange = { content = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("消息内容") },
+                )
+                OutlinedTextField(
+                    value = tags,
+                    onValueChange = { tags = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    label = { Text("标签（逗号分隔，如：带饭,篮球）") },
+                )
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FilterChip(
+                        selected = btype == 0,
+                        onClick = { btype = 0 },
+                        label = { Text("邻近广播") },
+                    )
+                    FilterChip(
+                        selected = btype == 1,
+                        onClick = { btype = 1 },
+                        label = { Text("区域广播") },
+                    )
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val tagList = tags.split(',', '，').map { it.trim() }.filter { it.isNotEmpty() }
+                    onSend(content.trim(), tagList, btype)
+                },
+                enabled = content.isNotBlank(),
+            ) { Text("发送") }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("取消") }
+        },
+    )
+}

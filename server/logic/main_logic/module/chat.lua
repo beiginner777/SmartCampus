@@ -4,48 +4,59 @@
 local function on_chat_send(conn_id, uid, seq, body)
     local req = json.decode(body)
     local to_uid = tonumber(req.to_uid) or 0
+    local thread_id = tonumber(req.thread_id) or 0
     local content = req.content or ""
     local client_msg_id = req.client_msg_id or ""
-    local message_type = tonumber(req.message_type) or 0
+    local msg_type = tonumber(req.msg_type) or 0
 
     if to_uid == 0 or content == "" then
         for_caller.c_chat_send_resp(conn_id, seq, json.encode({code = 1, msg = "参数错误"}))
         return
     end
 
-    -- TODO: 根据client_msg_id 做幂等
+    -- TODO: 根据 client_msg_id 做幂等
 
-    -- 找/建会话（单聊）
-    local thread_id = chat.find_or_create_thread(uid, to_uid)
-    if not thread_id then
-        for_caller.c_chat_send_resp(conn_id, seq, json.encode({code = 5, msg = "会话创建失败"}))
-        return
+    -- 找/建会话（thread_id 客户端缓存复用；首次为 0 则查/建）
+    if thread_id == 0 then
+        thread_id = chat.find_or_create_thread(uid, to_uid)
+        if not thread_id then
+            for_caller.c_chat_send_resp(conn_id, seq, json.encode({code = 5, msg = "会话创建失败"}))
+            return
+        end
     end
 
-    -- 生成雪花 message_id（落库前拿到，满足「先 ACK 后落库」）
-    local message_id = chat.gen_msg_id()
+    -- 生成雪花 msg_id + 服务端权威时间戳 ts
+    local msg_id = chat.gen_msg_id()
+    local ts = os.time()
 
     -- 立即回 ACK
-    for_caller.c_chat_send_resp(conn_id, seq, json.encode({code = 0, message_id = message_id}))
+    for_caller.c_chat_send_resp(conn_id, seq, json.encode({
+        code = 0, thread_id = thread_id, client_msg_id = client_msg_id,
+        msg_id = msg_id, ts = ts
+    }))
 
     -- 异步落库（worker），不阻塞在线链路
     rpc.callWithoutWaiting("worker", "save_chat_msg", {
         thread_id = thread_id,
-        message_id = message_id,
+        message_id = msg_id,
         sender_id = uid,
         recv_id = to_uid,
         content = content,
-        message_type = message_type,
-        client_msg_id = client_msg_id
+        message_type = msg_type,
+        client_msg_id = client_msg_id,
+        created_at = ts
     })
 
     -- 在线判断（main 查 Redis conn:{uid}），在线则实时转发给接收者
     if chat.is_online(to_uid) then
         for_caller.c_chat_message_push(to_uid, json.encode({
+            code = 0,
             from_uid = uid,
+            thread_id = thread_id,
             content = content,
-            message_id = message_id,
-            message_type = message_type
+            msg_id = msg_id,
+            msg_type = msg_type,
+            ts = ts
         }))
     end
     -- 离线则仅落库，接收者上线后靠拉历史补齐

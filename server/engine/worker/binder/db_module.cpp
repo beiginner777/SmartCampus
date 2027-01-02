@@ -14,8 +14,9 @@ namespace workernode {
 
 namespace {
 
-// db.insert_chat_message(message_id, thread_id, sender_id, recv_id, content, message_type, client_msg_id) -> ok
-// message_id 为雪花 ID 字符串（64 位）；client_msg_id 空时用 message_id 兜底（保证唯一键非空）
+// db.insert_chat_message(message_id, thread_id, sender_id, recv_id, content, message_type, client_msg_id, created_at) -> ok
+// message_id 为雪花 ID 字符串（64 位）；client_msg_id 空时用 message_id 兜底（保证唯一键非空）；
+// created_at 为服务端权威秒级时间戳（main 生成），0 时用数据库 now() 兜底。
 int lua_db_insert_chat_message(lua_State* L) {
     Context* ctx = get_context(L);
     if (!ctx || !ctx->pg) {
@@ -29,15 +30,18 @@ int lua_db_insert_chat_message(lua_State* L) {
     const char* content = luaL_checkstring(L, 5);
     int message_type = static_cast<int>(luaL_optinteger(L, 6, 0));
     const char* client_msg_id = luaL_optstring(L, 7, "");
+    int64_t created_at = static_cast<int64_t>(luaL_optinteger(L, 8, 0));
     std::string cid = (client_msg_id && client_msg_id[0]) ? client_msg_id : message_id;
 
     try {
         auto conn = ctx->pg->acquire();
         conn.execute(
-            "INSERT INTO chatmessage(message_id, thread_id, sender_id, recv_id, content, message_type, client_msg_id) "
-            "VALUES($1, $2, $3, $4, $5, $6, $7)",
+            "INSERT INTO chatmessage(message_id, thread_id, sender_id, recv_id, content, message_type, client_msg_id, created_at) "
+            "VALUES($1, $2, $3, $4, $5, $6, $7, "
+            "CASE WHEN $8::bigint = 0 THEN now() ELSE to_timestamp($8::double precision) END)",
             {std::string(message_id), std::to_string(thread_id), std::to_string(sender_id),
-             std::to_string(recv_id), std::string(content), std::to_string(message_type), cid});
+             std::to_string(recv_id), std::string(content), std::to_string(message_type), cid,
+             std::to_string(created_at)});
         lua_pushboolean(L, 1);
         return 1;
     } catch (const std::exception&) {
