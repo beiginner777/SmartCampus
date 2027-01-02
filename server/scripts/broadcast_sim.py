@@ -117,7 +117,7 @@ def main():
 
     # A 发敏感词广播（应被拒）
     a_sock.sendall(encode(BROADCAST_REQ, 101,
-                          json.dumps({"content": "test_sensitive", "broadcast_type": 0}).encode()))
+                          json.dumps({"content": "lua_hot_update_test", "broadcast_type": 0}).encode()))
     print("[A] 已发敏感词广播（应被拒）...")
     a_buf = b""
     deadline = time.time() + 3

@@ -7,6 +7,7 @@ namespace common {
 class PgPool;
 class RedisPool;
 class RpcClient;  // 服务间 RPC 客户端（common/rpc_client.h）
+class TimerManager;
 }
 
 namespace workernode {
@@ -19,6 +20,7 @@ struct Context {
     common::RedisPool* redis = nullptr;
     common::RpcClient* rpc_client = nullptr;
     std::unordered_map<uint32_t, int>* rpc_callbacks = nullptr;  // request_id -> luaL_ref
+    common::TimerManager* timer = nullptr;
 };
 
 }  // namespace workernode

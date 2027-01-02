@@ -6,6 +6,7 @@
 
 #include <grpcpp/grpcpp.h>
 
+#include <chrono>
 #include <stdexcept>
 #include <utility>
 
@@ -59,6 +60,8 @@ void Engine::init_lua() {
     }
     luaL_openlibs(lua_);
 
+    ctx_.timer = &timer_mgr_;
+
     bind_all(lua_, ctx_);
 
     std::string script = script_dir_ + "/preload.lua";
@@ -111,6 +114,10 @@ void Engine::dispatch(const std::string& conn_id, uint32_t uid, uint32_t seq,
 void Engine::run() {
     init_lua();
 
+    // 启动定时线程（init_lua 后 lua_ 与 luaOnceCB/luaMultiCB 已就绪）
+    timer_running_ = true;
+    timer_thread_ = std::thread(&Engine::timer_loop, this);
+
     grpc::ServerBuilder builder;
     builder.AddListeningPort(listen_addr_, grpc::InsecureServerCredentials());
     builder.RegisterService(new AgentServiceImpl(this));  // 所有权交给 grpc Server
@@ -125,6 +132,38 @@ void Engine::run() {
 void Engine::stop() {
     if (server_) {
         server_->Shutdown();
+    }
+    timer_running_ = false;
+    if (timer_thread_.joinable()) {
+        timer_thread_.join();
+    }
+}
+
+void Engine::timer_loop() {
+    using namespace std::chrono;
+    while (timer_running_) {
+        std::this_thread::sleep_for(milliseconds(100));
+        auto due = timer_mgr_.tick();
+        if (due.empty()) {
+            continue;
+        }
+        std::lock_guard<std::mutex> lock(lua_mutex_);
+        if (!lua_) {
+            continue;
+        }
+        for (auto& [id, is_multi] : due) {
+            const char* cb = is_multi ? "luaMultiCB" : "luaOnceCB";
+            lua_getglobal(lua_, cb);
+            if (!lua_isfunction(lua_, -1)) {
+                lua_pop(lua_, 1);
+                continue;
+            }
+            lua_pushinteger(lua_, static_cast<lua_Integer>(id));
+            if (lua_pcall(lua_, 1, 0, 0) != 0) {
+                LOG_ERROR("engine: {} failed: {}", cb, lua_tostring(lua_, -1));
+                lua_pop(lua_, 1);
+            }
+        }
     }
 }
 

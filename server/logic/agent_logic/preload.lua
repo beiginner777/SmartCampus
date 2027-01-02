@@ -2,9 +2,13 @@
 
 for_maker = {}   -- 协议（msg_type）→ handler（for_caller 由引擎注册）
 
+UPDATE_LIST_PATH = "logic/agent_logic/update_list.lua"  -- 本节点热更新清单
+
 base = {
     "logic/base/import.lua",
     "logic/base/hotfix.lua",
+    "logic/base/cb_mgr.lua",
+    "logic/base/call_out.lua",
     "logic/agent_logic/global.lua"
 }
 

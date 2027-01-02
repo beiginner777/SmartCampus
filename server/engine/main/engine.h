@@ -1,14 +1,17 @@
 #pragma once
 
+#include <atomic>
 #include <cstdint>
 #include <map>
 #include <memory>
 #include <mutex>
 #include <string>
+#include <thread>
 #include <unordered_map>
 
 #include "context.h"
 #include "rpc_client.h"
+#include "timer_manager.h"
 
 struct lua_State;
 
@@ -45,6 +48,7 @@ public:
 
 private:
     void load_node_routes();  // 加载 node.lua，读 NODES 注册 RPC 节点路由
+    void timer_loop();  // 定时线程：每 100ms tick，到期回调 luaOnceCB/luaMultiCB
 
     std::string listen_addr_;
     std::string script_dir_;
@@ -55,6 +59,9 @@ private:
     // rpc_client_ 最后析构（pool_ 内部先 stop + join 在途任务，保证 callbacks_ 释放前任务已执行完）
     std::unordered_map<uint32_t, int> rpc_callbacks_;  // request_id -> luaL_ref
     common::RpcClient rpc_client_;
+    common::TimerManager timer_mgr_;
+    std::thread timer_thread_;
+    std::atomic<bool> timer_running_{false};
 };
 
 }  // namespace mainnode

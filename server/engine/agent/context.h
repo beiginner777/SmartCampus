@@ -3,6 +3,7 @@
 namespace common {
 class RedisPool;
 class PgPool;
+class TimerManager;
 }
 
 namespace agentnode {
@@ -15,6 +16,7 @@ struct Context {
     common::RedisPool* redis = nullptr;
     common::PgPool* pg = nullptr;
     RpcClient* rpc = nullptr;
+    common::TimerManager* timer = nullptr;
 };
 
 }  // namespace agentnode

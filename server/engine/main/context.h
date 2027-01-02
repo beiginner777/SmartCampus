@@ -8,6 +8,7 @@ class PgPool;
 class RedisPool;
 class JwtAuth;
 class RpcClient;  // 服务间 RPC 客户端（common/rpc_client.h）
+class TimerManager;
 }
 
 namespace mainnode {
@@ -24,6 +25,7 @@ struct Context {
     RpcClient* rpc = nullptr;
     common::RpcClient* rpc_client = nullptr;                  // 服务间 RPC 客户端
     std::unordered_map<uint32_t, int>* rpc_callbacks = nullptr;  // request_id -> luaL_ref
+    common::TimerManager* timer = nullptr;
 };
 
 }  // namespace mainnode
